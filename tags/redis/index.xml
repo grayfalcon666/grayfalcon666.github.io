@@ -9,7 +9,7 @@
       <url>https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/main/1756602474727.jpg</url>
       <link>https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/main/1756602474727.jpg</link>
     </image>
-    <generator>Hugo -- 0.161.1</generator>
+    <generator>Hugo -- 0.162.1</generator>
     <language>en</language>
     <lastBuildDate>Thu, 07 May 2026 06:38:40 +0800</lastBuildDate>
     <atom:link href="https://tech.jamaisvu.cn/tags/redis/index.xml" rel="self" type="application/rss+xml" />
@@ -154,40 +154,40 @@
 &lt;hr&gt;
 &lt;h2 id=&#34;3-组合决策矩阵&#34;&gt;3. 组合决策矩阵&lt;/h2&gt;
 &lt;table&gt;
-  &lt;thead&gt;
-      &lt;tr&gt;
-          &lt;th&gt;场景&lt;/th&gt;
-          &lt;th&gt;回源成本&lt;/th&gt;
-          &lt;th&gt;推荐组合&lt;/th&gt;
-          &lt;th&gt;理由&lt;/th&gt;
-      &lt;/tr&gt;
-  &lt;/thead&gt;
-  &lt;tbody&gt;
-      &lt;tr&gt;
-          &lt;td&gt;视频实体批量读取（高频、可降级）&lt;/td&gt;
-          &lt;td&gt;中（批量主键查询）&lt;/td&gt;
-          &lt;td&gt;singleflight + 软标记&lt;/td&gt;
-          &lt;td&gt;进程内去重 + 跨实例非阻塞防多余穿透&lt;/td&gt;
-      &lt;/tr&gt;
-      &lt;tr&gt;
-          &lt;td&gt;视频详情页读取（中频、不期望旧数据）&lt;/td&gt;
-          &lt;td&gt;中高（复杂 SQL 或关联查询）&lt;/td&gt;
-          &lt;td&gt;分布式锁 + double-check&lt;/td&gt;
-          &lt;td&gt;强控单实例重建，避免多实例重复计算&lt;/td&gt;
-      &lt;/tr&gt;
-      &lt;tr&gt;
-          &lt;td&gt;关注流冷缓存重建（低频、允许最终一致）&lt;/td&gt;
-          &lt;td&gt;高（多表聚合排序）&lt;/td&gt;
-          &lt;td&gt;软标记 + 单一执行&lt;/td&gt;
-          &lt;td&gt;不强制等待，接受少量重复重建成本优于锁等待&lt;/td&gt;
-      &lt;/tr&gt;
-      &lt;tr&gt;
-          &lt;td&gt;写操作后缓存失效（Cache Aside）&lt;/td&gt;
-          &lt;td&gt;极低（DEL 命令）&lt;/td&gt;
-          &lt;td&gt;无需锁，直接 DEL&lt;/td&gt;
-          &lt;td&gt;并发写由 DB 串行化，缓存仅打扫战场&lt;/td&gt;
-      &lt;/tr&gt;
-  &lt;/tbody&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;场景&lt;/th&gt;
+					&lt;th&gt;回源成本&lt;/th&gt;
+					&lt;th&gt;推荐组合&lt;/th&gt;
+					&lt;th&gt;理由&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;视频实体批量读取（高频、可降级）&lt;/td&gt;
+					&lt;td&gt;中（批量主键查询）&lt;/td&gt;
+					&lt;td&gt;singleflight + 软标记&lt;/td&gt;
+					&lt;td&gt;进程内去重 + 跨实例非阻塞防多余穿透&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;视频详情页读取（中频、不期望旧数据）&lt;/td&gt;
+					&lt;td&gt;中高（复杂 SQL 或关联查询）&lt;/td&gt;
+					&lt;td&gt;分布式锁 + double-check&lt;/td&gt;
+					&lt;td&gt;强控单实例重建，避免多实例重复计算&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;关注流冷缓存重建（低频、允许最终一致）&lt;/td&gt;
+					&lt;td&gt;高（多表聚合排序）&lt;/td&gt;
+					&lt;td&gt;软标记 + 单一执行&lt;/td&gt;
+					&lt;td&gt;不强制等待，接受少量重复重建成本优于锁等待&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;写操作后缓存失效（Cache Aside）&lt;/td&gt;
+					&lt;td&gt;极低（DEL 命令）&lt;/td&gt;
+					&lt;td&gt;无需锁，直接 DEL&lt;/td&gt;
+					&lt;td&gt;并发写由 DB 串行化，缓存仅打扫战场&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
 &lt;/table&gt;
 &lt;hr&gt;
 &lt;h2 id=&#34;4-一句话选型指南&#34;&gt;4. 一句话选型指南&lt;/h2&gt;

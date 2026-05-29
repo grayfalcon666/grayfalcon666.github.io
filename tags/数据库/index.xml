@@ -9,7 +9,7 @@
       <url>https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/main/1756602474727.jpg</url>
       <link>https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/main/1756602474727.jpg</link>
     </image>
-    <generator>Hugo -- 0.161.1</generator>
+    <generator>Hugo -- 0.162.1</generator>
     <language>en</language>
     <lastBuildDate>Thu, 07 May 2026 16:39:57 +0800</lastBuildDate>
     <atom:link href="https://tech.jamaisvu.cn/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/index.xml" rel="self" type="application/rss+xml" />
@@ -50,30 +50,30 @@
 &lt;p&gt;MySQL 在执行 &lt;code&gt;INSERT ... ON DUPLICATE KEY UPDATE&lt;/code&gt; 后，会返回一个整数值告诉你&lt;strong&gt;有多少行被影响了&lt;/strong&gt;。
 规则如下（重要，正是因为这里容易错）：&lt;/p&gt;
 &lt;table&gt;
-  &lt;thead&gt;
-      &lt;tr&gt;
-          &lt;th&gt;实际发生的情况&lt;/th&gt;
-          &lt;th&gt;affected_rows&lt;/th&gt;
-          &lt;th&gt;说明&lt;/th&gt;
-      &lt;/tr&gt;
-  &lt;/thead&gt;
-  &lt;tbody&gt;
-      &lt;tr&gt;
-          &lt;td&gt;真正插入了一条新记录&lt;/td&gt;
-          &lt;td&gt;1&lt;/td&gt;
-          &lt;td&gt;原来没有这行，插入成功&lt;/td&gt;
-      &lt;/tr&gt;
-      &lt;tr&gt;
-          &lt;td&gt;更新了一条记录，并且&lt;strong&gt;数据真的被修改了&lt;/strong&gt;&lt;/td&gt;
-          &lt;td&gt;2&lt;/td&gt;
-          &lt;td&gt;冲突后走 UPDATE，且字段值确实变了&lt;/td&gt;
-      &lt;/tr&gt;
-      &lt;tr&gt;
-          &lt;td&gt;更新了一条记录，但&lt;strong&gt;数据没有任何变化&lt;/strong&gt;&lt;/td&gt;
-          &lt;td&gt;0&lt;/td&gt;
-          &lt;td&gt;冲突后走 UPDATE，但 SET 后的值和原来一样&lt;/td&gt;
-      &lt;/tr&gt;
-  &lt;/tbody&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;实际发生的情况&lt;/th&gt;
+					&lt;th&gt;affected_rows&lt;/th&gt;
+					&lt;th&gt;说明&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;真正插入了一条新记录&lt;/td&gt;
+					&lt;td&gt;1&lt;/td&gt;
+					&lt;td&gt;原来没有这行，插入成功&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;更新了一条记录，并且&lt;strong&gt;数据真的被修改了&lt;/strong&gt;&lt;/td&gt;
+					&lt;td&gt;2&lt;/td&gt;
+					&lt;td&gt;冲突后走 UPDATE，且字段值确实变了&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;更新了一条记录，但&lt;strong&gt;数据没有任何变化&lt;/strong&gt;&lt;/td&gt;
+					&lt;td&gt;0&lt;/td&gt;
+					&lt;td&gt;冲突后走 UPDATE，但 SET 后的值和原来一样&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
 &lt;/table&gt;
 &lt;h4 id=&#34;按字段个数分类&#34;&gt;按「字段个数」分类&lt;/h4&gt;
 &lt;ul&gt;
