@@ -9,10 +9,52 @@
       <url>https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/main/1756602474727.jpg</url>
       <link>https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/main/1756602474727.jpg</link>
     </image>
-    <generator>Hugo -- 0.162.1</generator>
+    <generator>Hugo -- 0.164.0</generator>
     <language>en</language>
-    <lastBuildDate>Fri, 03 Oct 2025 17:08:45 +0800</lastBuildDate>
+    <lastBuildDate>Wed, 15 Jul 2026 21:40:43 +0800</lastBuildDate>
     <atom:link href="https://tech.jamaisvu.cn/tags/%E7%BD%91%E7%BB%9C/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>VLAN与组网</title>
+      <link>https://tech.jamaisvu.cn/posts/vlan-and-networking/</link>
+      <pubDate>Wed, 15 Jul 2026 21:40:43 +0800</pubDate>
+      <guid>https://tech.jamaisvu.cn/posts/vlan-and-networking/</guid>
+      <description>&lt;h2 id=&#34;什么是vlan&#34;&gt;什么是vlan？&lt;/h2&gt;
+&lt;p&gt;Virtual Local Area Network，虚拟局域网
+定义是在物理交换机上逻辑隔离的虚拟局域网&lt;/p&gt;
+&lt;p&gt;vlan的本质是
+给数据帧打标签（Tag）
+交换机转发以太网帧时，在帧头插入 4 字节 VLAN 标签，标签里携带&lt;strong&gt;VLAN ID（1–4094）&lt;/strong&gt;，然后在这个广播域里泛洪。&lt;/p&gt;
+&lt;h2 id=&#34;为什么要有vlan技术&#34;&gt;为什么要有vlan技术？&lt;/h2&gt;
+&lt;h3 id=&#34;隔离广播&#34;&gt;隔离广播&lt;/h3&gt;
+&lt;p&gt;没有 VLAN 时，全网一个广播域：&lt;/p&gt;
+&lt;p&gt;电脑开机 DHCP、ARP 查询、病毒广播报文会传遍所有设备。终端越多，广播流量越大，严重占用带宽、卡顿甚至瘫痪网络（广播风暴）。&lt;/p&gt;
+&lt;p&gt;VLAN 切割广播域，广播只在组内流转，大幅减少无效流量，提升网络稳定性。&lt;/p&gt;
+&lt;h3 id=&#34;安全隔离&#34;&gt;安全隔离&lt;/h3&gt;
+&lt;p&gt;不同业务 / 部门天然需要隔离：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;财务部服务器不能被市场部电脑随意访问；&lt;/li&gt;
+&lt;li&gt;办公网不能直接访问服务器区、监控网；
+不同 VLAN 二层完全不通，天然形成安全边界，不配置三层路由就无法互相访问，减少攻击、数据泄露风险。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&#34;简化网络规划节约硬件成本&#34;&gt;简化网络规划，节约硬件成本&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;无需为每个部门单独采购交换机、单独布线；&lt;/li&gt;
+&lt;li&gt;同一台交换机承载多套业务网络，降低设备、布线、机柜成本；&lt;/li&gt;
+&lt;li&gt;人员工位变动不用重新改网线，交换机上修改 VLAN 配置即可切换网段。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;通过 VLAN 标签分割二层广播域&lt;/strong&gt;&lt;/p&gt;
+&lt;h2 id=&#34;vlan转发过程&#34;&gt;VLAN转发过程&lt;/h2&gt;
+&lt;h3 id=&#34;阶段-1pc1-发送报文到-sw1-access-口&#34;&gt;阶段 1：PC1 发送报文到 SW1 Access 口&lt;/h3&gt;
+&lt;ol&gt;
+&lt;li&gt;PC1 发出&lt;strong&gt;无 Tag&lt;/strong&gt;数据帧；&lt;/li&gt;
+&lt;li&gt;进入 SW1 Access VLAN10 端口，交换机给帧&lt;strong&gt;添加 VLAN 10 Tag&lt;/strong&gt;；&lt;/li&gt;
+&lt;li&gt;SW1 学习源 MAC（PC1-MAC）：MAC 表记录 PC1-MAC + 入端口 + VLAN10；&lt;/li&gt;
+&lt;li&gt;查找 MAC 地址表，发现目的 MAC（PC3-MAC）不在本交换机端口，需要从 Trunk 口转发。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&#34;阶段-2跨交换机传输&#34;&gt;阶段 2：跨交换机传输&lt;/h3&gt;
+&lt;p&gt;Trunk 口规则：VLAN10 不是 Native VLAN，&lt;strong&gt;保留 Tag 10 发送出去&lt;/strong&gt;；
+报文带着 802.1Q 标签在交换机之间传输。&lt;/p&gt;</description>
+    </item>
     <item>
       <title>在windows上使用mihomo裸核</title>
       <link>https://tech.jamaisvu.cn/posts/20251003170845-%E5%9C%A8windows%E4%B8%8A%E4%BD%BF%E7%94%A8mihomo%E8%A3%B8%E6%A0%B8/</link>
