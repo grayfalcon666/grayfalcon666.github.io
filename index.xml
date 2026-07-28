@@ -11,19 +11,56 @@
     </image>
     <generator>Hugo -- 0.164.0</generator>
     <language>en</language>
-    <lastBuildDate>Tue, 28 Jul 2026 16:49:25 +0800</lastBuildDate>
+    <lastBuildDate>Tue, 28 Jul 2026 17:06:44 +0800</lastBuildDate>
     <atom:link href="https://tech.jamaisvu.cn/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Linux KVM桥接Windows虚拟机，穿透访问VirtualBox HCL模拟器全网通方案</title>
+      <link>https://tech.jamaisvu.cn/posts/linux-kvm-bridging-for-windows-vms-a-solution-for-transparent-network-access-to-virtualbox-hcl-simulators/</link>
+      <pubDate>Tue, 28 Jul 2026 17:06:44 +0800</pubDate>
+      <guid>https://tech.jamaisvu.cn/posts/linux-kvm-bridging-for-windows-vms-a-solution-for-transparent-network-access-to-virtualbox-hcl-simulators/</guid>
+      <description>&lt;h2 id=&#34;一前言--场景痛点&#34;&gt;一、前言 &amp;amp; 场景痛点&lt;/h2&gt;
+&lt;p&gt;在网络仿真学习场景中，很多用户会使用 &lt;strong&gt;Linux KVM&lt;/strong&gt; 运行Windows虚拟机，并在Windows内部安装 &lt;strong&gt;VirtualBox + HCL华三模拟器&lt;/strong&gt; 做网络实验。&lt;/p&gt;
+&lt;p&gt;默认KVM为NAT模式（virbr0，192.168.122.0/24），会出现典型网络隔离问题：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;✅ Linux宿主机可以正常访问Windows虚拟机&lt;/li&gt;
+&lt;li&gt;✅ Windows虚拟机可以正常访问内部HCL模拟设备（192.168.56.0/24）&lt;/li&gt;
+&lt;li&gt;❌ &lt;strong&gt;Linux宿主机无法直接访问HCL模拟器设备&lt;/strong&gt;，必须远程桌面进入Windows操作，极其繁琐&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;核心问题：KVM NAT网络二层隔离，且Windows内部VirtualBox Host-Only网段（192.168.56.0/24）无法被宿主机路由穿透。&lt;/p&gt;
+&lt;p&gt;本文提供一套&lt;strong&gt;全Linux发行版通用&lt;/strong&gt;的终极解决方案：KVM桥接组网 + Windows三层转发 + 双向静态路由，实现宿主机直接Telnet/SSH/Web访问HCL所有虚拟设备。&lt;/p&gt;
+&lt;h2 id=&#34;二整体网络拓扑&#34;&gt;二、整体网络拓扑&lt;/h2&gt;
+&lt;p&gt;物理局域网网段：&lt;code&gt;192.168.31.0/24&lt;/code&gt;
+HCL模拟设备网段：&lt;code&gt;192.168.56.0/24&lt;/code&gt;&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-plain&#34; data-lang=&#34;plain&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;1&lt;/span&gt;&lt;span&gt;Linux宿主机（br0：192.168.31.13）
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;2&lt;/span&gt;&lt;span&gt;        ↓ KVM二层桥接
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;3&lt;/span&gt;&lt;span&gt;Windows虚拟机（桥接网卡：192.168.31.159）
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;4&lt;/span&gt;&lt;span&gt;        ↓ Windows内核IP转发
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;5&lt;/span&gt;&lt;span&gt;Windows VirtualBox Host-Only网卡（192.168.56.1）
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;6&lt;/span&gt;&lt;span&gt;        ↓
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;7&lt;/span&gt;&lt;span&gt;HCL交换机/路由器（192.168.56.99 等设备）
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;h2 id=&#34;三核心实现原理&#34;&gt;三、核心实现原理&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;KVM改桥接模式&lt;/strong&gt;：让Windows虚拟机成为局域网独立设备，与宿主机二层互通&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;开启Windows内核IP转发&lt;/strong&gt;：让Windows充当三层软路由，打通两张网卡跨网段流量&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux宿主机配置静态路由&lt;/strong&gt;：将56网段流量全部转发至Windows虚拟机&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;HCL设备配置回程路由&lt;/strong&gt;：解决流量出去回不来的核心坑点&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&#34;四linux宿主机配置全发行版通用&#34;&gt;四、Linux宿主机配置（全发行版通用）&lt;/h2&gt;
+&lt;p&gt;适配 Fedora、Ubuntu、Debian、Arch 等所有Linux系统，区分主流网络管理器方案。&lt;/p&gt;</description>
+    </item>
     <item>
       <title>RTL8111H 网卡故障完整复盘</title>
       <link>https://tech.jamaisvu.cn/posts/comprehensive-post-mortem-of-the-rtl8111h-network-card-failure/</link>
       <pubDate>Tue, 28 Jul 2026 16:49:25 +0800</pubDate>
       <guid>https://tech.jamaisvu.cn/posts/comprehensive-post-mortem-of-the-rtl8111h-network-card-failure/</guid>
       <description>&lt;h2 id=&#34;环境信息&#34;&gt;环境信息&lt;/h2&gt;
-&lt;p&gt;操作系统：Ubuntu 24.04.2 LTS（系统代号 noble）
-内核版本：6.17.0-40-generic（HWE 硬件启用内核）
-系统架构：x86_64（amd64）
-网卡硬件：华硕主板板载 Realtek RTL8111H Gigabit Ethernet Controller [10ec:8168]
-运行环境：全程无法联网，仅支持 U 盘离线安装 deb 软件包&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;操作系统：Ubuntu 24.04.2 LTS（系统代号 noble）&lt;/li&gt;
+&lt;li&gt;内核版本：6.17.0-40-generic（HWE 硬件启用内核）&lt;/li&gt;
+&lt;li&gt;系统架构：x86_64（amd64）&lt;/li&gt;
+&lt;li&gt;网卡硬件：华硕主板板载 Realtek RTL8111H Gigabit Ethernet Controller [10ec:8168]&lt;/li&gt;
+&lt;li&gt;运行环境：全程无法联网，仅支持 U 盘离线安装 deb 软件包&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h2 id=&#34;故障现象&#34;&gt;故障现象&lt;/h2&gt;
 &lt;ol&gt;
 &lt;li&gt;网口物理灯亮，&lt;code&gt;lspci&lt;/code&gt;识别网卡硬件，系统无有线网口；&lt;code&gt;ip a&lt;/code&gt;看不到物理网卡。&lt;/li&gt;

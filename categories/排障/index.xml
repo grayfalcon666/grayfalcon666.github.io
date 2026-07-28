@@ -19,11 +19,13 @@
       <pubDate>Tue, 28 Jul 2026 16:49:25 +0800</pubDate>
       <guid>https://tech.jamaisvu.cn/posts/comprehensive-post-mortem-of-the-rtl8111h-network-card-failure/</guid>
       <description>&lt;h2 id=&#34;环境信息&#34;&gt;环境信息&lt;/h2&gt;
-&lt;p&gt;操作系统：Ubuntu 24.04.2 LTS（系统代号 noble）
-内核版本：6.17.0-40-generic（HWE 硬件启用内核）
-系统架构：x86_64（amd64）
-网卡硬件：华硕主板板载 Realtek RTL8111H Gigabit Ethernet Controller [10ec:8168]
-运行环境：全程无法联网，仅支持 U 盘离线安装 deb 软件包&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;操作系统：Ubuntu 24.04.2 LTS（系统代号 noble）&lt;/li&gt;
+&lt;li&gt;内核版本：6.17.0-40-generic（HWE 硬件启用内核）&lt;/li&gt;
+&lt;li&gt;系统架构：x86_64（amd64）&lt;/li&gt;
+&lt;li&gt;网卡硬件：华硕主板板载 Realtek RTL8111H Gigabit Ethernet Controller [10ec:8168]&lt;/li&gt;
+&lt;li&gt;运行环境：全程无法联网，仅支持 U 盘离线安装 deb 软件包&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h2 id=&#34;故障现象&#34;&gt;故障现象&lt;/h2&gt;
 &lt;ol&gt;
 &lt;li&gt;网口物理灯亮，&lt;code&gt;lspci&lt;/code&gt;识别网卡硬件，系统无有线网口；&lt;code&gt;ip a&lt;/code&gt;看不到物理网卡。&lt;/li&gt;
