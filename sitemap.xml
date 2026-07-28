@@ -3,24 +3,36 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://tech.jamaisvu.cn/categories/</loc>
-    <lastmod>2026-07-15T21:40:43+08:00</lastmod>
+    <lastmod>2026-07-28T16:49:25+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/</loc>
-    <lastmod>2026-07-15T21:40:43+08:00</lastmod>
+    <lastmod>2026-07-28T16:49:25+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/posts/</loc>
-    <lastmod>2026-07-15T21:40:43+08:00</lastmod>
+    <lastmod>2026-07-28T16:49:25+08:00</lastmod>
+  </url><url>
+    <loc>https://tech.jamaisvu.cn/posts/comprehensive-post-mortem-of-the-rtl8111h-network-card-failure/</loc>
+    <lastmod>2026-07-28T16:49:25+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/tags/</loc>
-    <lastmod>2026-07-15T21:40:43+08:00</lastmod>
+    <lastmod>2026-07-28T16:49:25+08:00</lastmod>
+  </url><url>
+    <loc>https://tech.jamaisvu.cn/tags/ubuntu/</loc>
+    <lastmod>2026-07-28T16:49:25+08:00</lastmod>
+  </url><url>
+    <loc>https://tech.jamaisvu.cn/categories/%E6%8E%92%E9%9A%9C/</loc>
+    <lastmod>2026-07-28T16:49:25+08:00</lastmod>
+  </url><url>
+    <loc>https://tech.jamaisvu.cn/tags/%E6%9C%8D%E5%8A%A1%E5%99%A8/</loc>
+    <lastmod>2026-07-28T16:49:25+08:00</lastmod>
+  </url><url>
+    <loc>https://tech.jamaisvu.cn/tags/%E7%BD%91%E7%BB%9C/</loc>
+    <lastmod>2026-07-28T16:49:25+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/posts/vlan-and-networking/</loc>
     <lastmod>2026-07-15T21:40:43+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/categories/%E6%8A%80%E6%9C%AF/</loc>
-    <lastmod>2026-07-15T21:40:43+08:00</lastmod>
-  </url><url>
-    <loc>https://tech.jamaisvu.cn/tags/%E7%BD%91%E7%BB%9C/</loc>
     <lastmod>2026-07-15T21:40:43+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/moments/</loc>

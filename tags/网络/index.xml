@@ -11,8 +11,46 @@
     </image>
     <generator>Hugo -- 0.164.0</generator>
     <language>en</language>
-    <lastBuildDate>Wed, 15 Jul 2026 21:40:43 +0800</lastBuildDate>
+    <lastBuildDate>Tue, 28 Jul 2026 16:49:25 +0800</lastBuildDate>
     <atom:link href="https://tech.jamaisvu.cn/tags/%E7%BD%91%E7%BB%9C/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>RTL8111H 网卡故障完整复盘</title>
+      <link>https://tech.jamaisvu.cn/posts/comprehensive-post-mortem-of-the-rtl8111h-network-card-failure/</link>
+      <pubDate>Tue, 28 Jul 2026 16:49:25 +0800</pubDate>
+      <guid>https://tech.jamaisvu.cn/posts/comprehensive-post-mortem-of-the-rtl8111h-network-card-failure/</guid>
+      <description>&lt;h2 id=&#34;环境信息&#34;&gt;环境信息&lt;/h2&gt;
+&lt;p&gt;操作系统：Ubuntu 24.04.2 LTS（系统代号 noble）
+内核版本：6.17.0-40-generic（HWE 硬件启用内核）
+系统架构：x86_64（amd64）
+网卡硬件：华硕主板板载 Realtek RTL8111H Gigabit Ethernet Controller [10ec:8168]
+运行环境：全程无法联网，仅支持 U 盘离线安装 deb 软件包&lt;/p&gt;
+&lt;h2 id=&#34;故障现象&#34;&gt;故障现象&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;网口物理灯亮，&lt;code&gt;lspci&lt;/code&gt;识别网卡硬件，系统无有线网口；&lt;code&gt;ip a&lt;/code&gt;看不到物理网卡。&lt;/li&gt;
+&lt;li&gt;离线安装&lt;code&gt;r8168-dkms&lt;/code&gt;持续 DKMS 编译报错。&lt;/li&gt;
+&lt;li&gt;修复驱动文件后，手动加载驱动临时恢复网络，重启故障复现。&lt;/li&gt;
+&lt;li&gt;环境：Ubuntu 24.04，内核&lt;code&gt;6.17.0-40-generic&lt;/code&gt;，全程离线。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&#34;根因分析&#34;&gt;根因分析&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;核心故障：缺失&lt;code&gt;linux-modules-extra-6.17.0-40-generic&lt;/code&gt;，内核目录不存在&lt;code&gt;r8169.ko&lt;/code&gt;原生驱动文件。&lt;/li&gt;
+&lt;li&gt;次要干扰：&lt;code&gt;r8168-dkms 8.052&lt;/code&gt;版本老旧，不兼容 6.17 内核，编译失败。&lt;/li&gt;
+&lt;li&gt;重启复现原因：驱动补齐后未配置开机自动加载&lt;code&gt;r8169&lt;/code&gt;模块。&lt;/li&gt;
+&lt;li&gt;排除项：无 r8169 黑名单配置，BIOS 已关闭 Secure Boot。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&#34;分阶段排查操作命令记录&#34;&gt;分阶段排查、操作命令记录&lt;/h2&gt;
+&lt;h3 id=&#34;阶段-1初步故障区分定位硬件--驱动层级&#34;&gt;阶段 1：初步故障区分（定位硬件 / 驱动层级）&lt;/h3&gt;
+&lt;ol&gt;
+&lt;li&gt;查看全部网络设备&lt;/li&gt;
+&lt;/ol&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;1&lt;/span&gt;&lt;span&gt;ip a
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;现象：仅存在 lo 回环网卡，无 enpxx 有线网卡。&lt;/p&gt;
+&lt;ol start=&#34;2&#34;&gt;
+&lt;li&gt;查看 PCI 硬件列表，确认网卡硬件是否被系统识别&lt;/li&gt;
+&lt;/ol&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;1&lt;/span&gt;&lt;span&gt;lspci -nn
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;现象：成功找到 Realtek RTL8111H 网卡，确认硬件无损坏。&lt;/p&gt;</description>
+    </item>
     <item>
       <title>VLAN与组网</title>
       <link>https://tech.jamaisvu.cn/posts/vlan-and-networking/</link>
