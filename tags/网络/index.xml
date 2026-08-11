@@ -11,8 +11,80 @@
     </image>
     <generator>Hugo -- 0.164.0</generator>
     <language>en</language>
-    <lastBuildDate>Tue, 28 Jul 2026 17:06:44 +0800</lastBuildDate>
+    <lastBuildDate>Wed, 12 Aug 2026 02:38:04 +0800</lastBuildDate>
     <atom:link href="https://tech.jamaisvu.cn/tags/%E7%BD%91%E7%BB%9C/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>portal mac-trigger无感知认证知识点</title>
+      <link>https://tech.jamaisvu.cn/posts/portal-mac-trigger/</link>
+      <pubDate>Wed, 12 Aug 2026 02:38:04 +0800</pubDate>
+      <guid>https://tech.jamaisvu.cn/posts/portal-mac-trigger/</guid>
+      <description>&lt;h2 id=&#34;组成对象&#34;&gt;组成对象&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;服务器
+&lt;ul&gt;
+&lt;li&gt;RADIUS服务器
+&lt;ul&gt;
+&lt;li&gt;接入策略：定义上网限速、VLAN、ACL 等统一授权模板&lt;/li&gt;
+&lt;li&gt;接入服务：绑定接入策略，勾选 Portal 无感知认证，开启账号与 MAC 自动绑定能力，是 MAC-trigger 总开关&lt;/li&gt;
+&lt;li&gt;接入用户：创建上网账号，绑定带无感知开关的接入服务，首次 Portal 登录后 iMC 记录账号 - MAC 对应关系&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;Portal服务器
+&lt;ul&gt;
+&lt;li&gt;配套 MAC 绑定服务器：对接 AC 侧 portal mac-trigger-server，接收 AC 上报终端 MAC，匹配已绑定账号后下发 DAE COA 报文实现免弹窗&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;NAS客户端（Network Access Server，网络接入服务器，这里通常是AC）
+&lt;ul&gt;
+&lt;li&gt;RADIUS NAS  处理账号校验、计费、DAE 动态放行下线&lt;/li&gt;
+&lt;li&gt;Portal NAS 网页跳转、页面传参、会话心跳
+&lt;ul&gt;
+&lt;li&gt;挂载用户ip地址组&lt;/li&gt;
+&lt;li&gt;配置Portal 服务器 (iMC) 与 NAS (AC)之间的交互加密方式
+&lt;ul&gt;
+&lt;li&gt;PAP     两次握手 明文传输&lt;/li&gt;
+&lt;li&gt;CHAP  三次挑战握手 哈希校验&lt;/li&gt;
+&lt;li&gt;EAP     扩展认证 搭配iNode客户端&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;允许无感知认证&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&#34;业务流量&#34;&gt;业务流量&lt;/h2&gt;
+&lt;p&gt;为什么划分三个vlan，这是理解mac trigger流量路径的关键。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;CAPWAP业务流量
+&lt;ul&gt;
+&lt;li&gt;为了让AP上线&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;用户上网业务流量
+&lt;ul&gt;
+&lt;li&gt;ap设置本地转发的情况
+&lt;ul&gt;
+&lt;li&gt;需要制作配置文件传输到ap上，放通ap端口的vlan200&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;ap设置集中转发的情况
+&lt;ul&gt;
+&lt;li&gt;无需放通ap端口vlan200，只需放通ac端口vlan200即可&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;如何识别需要重定向的流量、如何实现漫游、无感知认证。这些业务流量都单独走这个vlan&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;服务器认证流量
+&lt;ul&gt;
+&lt;li&gt;AC 交换机 iMC互通，专门用于nas和imc server之间的3a认证通信等&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ul&gt;</description>
+    </item>
     <item>
       <title>Linux KVM桥接Windows虚拟机，穿透访问VirtualBox HCL模拟器全网通方案</title>
       <link>https://tech.jamaisvu.cn/posts/linux-kvm-bridging-for-windows-vms-a-solution-for-transparent-network-access-to-virtualbox-hcl-simulators/</link>

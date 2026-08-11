@@ -11,8 +11,15 @@
     </image>
     <generator>Hugo -- 0.164.0</generator>
     <language>en</language>
-    <lastBuildDate>Tue, 28 Jul 2026 17:06:44 +0800</lastBuildDate>
+    <lastBuildDate>Wed, 12 Aug 2026 02:38:04 +0800</lastBuildDate>
     <atom:link href="https://tech.jamaisvu.cn/tags/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>网络</title>
+      <link>https://tech.jamaisvu.cn/tags/%E7%BD%91%E7%BB%9C/</link>
+      <pubDate>Wed, 12 Aug 2026 02:38:04 +0800</pubDate>
+      <guid>https://tech.jamaisvu.cn/tags/%E7%BD%91%E7%BB%9C/</guid>
+      <description></description>
+    </item>
     <item>
       <title>Fedora</title>
       <link>https://tech.jamaisvu.cn/tags/fedora/</link>
@@ -25,13 +32,6 @@
       <link>https://tech.jamaisvu.cn/tags/hcl/</link>
       <pubDate>Tue, 28 Jul 2026 17:06:44 +0800</pubDate>
       <guid>https://tech.jamaisvu.cn/tags/hcl/</guid>
-      <description></description>
-    </item>
-    <item>
-      <title>网络</title>
-      <link>https://tech.jamaisvu.cn/tags/%E7%BD%91%E7%BB%9C/</link>
-      <pubDate>Tue, 28 Jul 2026 17:06:44 +0800</pubDate>
-      <guid>https://tech.jamaisvu.cn/tags/%E7%BD%91%E7%BB%9C/</guid>
       <description></description>
     </item>
     <item>
