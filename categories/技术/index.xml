@@ -18,28 +18,7 @@
       <link>https://tech.jamaisvu.cn/posts/kvm/qemu-live-virtualization-operations/</link>
       <pubDate>Sat, 05 Dec 2026 00:28:00 +0800</pubDate>
       <guid>https://tech.jamaisvu.cn/posts/kvm/qemu-live-virtualization-operations/</guid>
-      <description>&lt;h1 id=&#34;kvmqemu-虚拟化在线操作&#34;&gt;KVM/QEMU 虚拟化在线操作&lt;/h1&gt;
-&lt;p&gt;虚拟机在线运维包括热迁移、备份、快照、换盘、扩容和资源调整。评估一个操作时，分别看 &lt;strong&gt;VM 是否暂停、Guest I/O 是否阻塞、客户端请求或连接是否受影响&lt;/strong&gt;。例如，热迁移通常有短暂的切换停顿，文件系统冻结会阻塞写入，设备热拔可能中断该设备承载的流量。&lt;/p&gt;
-&lt;h2 id=&#34;1-内存脏页追踪与计算热迁移&#34;&gt;1. 内存脏页追踪与计算热迁移&lt;/h2&gt;
-&lt;p&gt;KVM 追踪 Guest 改写过的内存页，并通过脏页位图或每个 vCPU 的 dirty ring 等接口向 QEMU 报告变更。EPT/NPT 等硬件机制可辅助追踪。脏页日志保存页的变更信息，页面内容由迁移流程另行读取和传输。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;预拷贝（pre-copy）&lt;/strong&gt; 的基本过程如下。&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;源端保持 VM 运行，向目标端传输初始内存。&lt;/li&gt;
-&lt;li&gt;后续轮次重传上一轮期间被改写的页。&lt;/li&gt;
-&lt;li&gt;当预计切换停顿满足目标，或达到相应的迁移策略条件时，暂停源端 VM，传输剩余内存、CPU 和设备状态。&lt;/li&gt;
-&lt;li&gt;目标端恢复 VM，随后由目标端承载业务。&lt;/li&gt;
-&lt;/ol&gt;
-&lt;p&gt;高写入负载可能导致预拷贝难以收敛。增加有效传输带宽或启用 dirty limit 可帮助收敛，后者会限制 Guest 的脏页产生速率。&lt;strong&gt;后拷贝（post-copy）&lt;/strong&gt; 允许目标端先运行，再通过后台传输和按需缺页请求补齐剩余内存，其间缺页可能增加访问延迟，源端仍需提供尚未传输的页面。&lt;/p&gt;
-&lt;p&gt;共享存储场景下，两端可以访问同一份磁盘。非共享存储场景还需同步磁盘并协调最终切换。迁移能否保持客户端连接，还取决于目标端的网络连通性和切换时延。直通设备需要单独核查设备及其驱动是否支持迁移。&lt;/p&gt;
-&lt;p&gt;&lt;a href=&#34;https://docs.kernel.org/virt/kvm/api.html&#34;&gt;Linux KVM API&lt;/a&gt; · &lt;a href=&#34;https://www.qemu.org/docs/master/devel/migration/main.html&#34;&gt;QEMU 迁移框架&lt;/a&gt; · &lt;a href=&#34;https://www.qemu.org/docs/master/devel/migration/postcopy.html&#34;&gt;QEMU 后拷贝&lt;/a&gt; · &lt;a href=&#34;https://www.qemu.org/docs/master/devel/migration/dirty-limit.html&#34;&gt;QEMU Dirty Limit&lt;/a&gt; · &lt;a href=&#34;https://www.libvirt.org/migration.html&#34;&gt;libvirt 迁移&lt;/a&gt;&lt;/p&gt;
-&lt;h2 id=&#34;2-磁盘变更追踪与在线备份&#34;&gt;2. 磁盘变更追踪与在线备份&lt;/h2&gt;
-&lt;p&gt;VMware 的 CBT（Changed Block Tracking）和 QEMU 块层的 dirty bitmap 都可用于追踪虚拟磁盘的块级变化。每个比特对应一个可配置大小的地址范围。写入会更新变更记录，当前磁盘的写入位置由块设备配置决定。&lt;/p&gt;
-&lt;p&gt;增量备份用两类信息配合工作。&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Checkpoint&lt;/strong&gt; 定义增量起点。它记录追踪边界，可和全量或增量备份一并创建。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Dirty bitmap&lt;/strong&gt; 标识从对应起点以来发生变化的范围。备份任务根据这些范围，从受保护的备份时间点视图中读取数据。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;libvirt 的 &lt;code&gt;backup-begin&lt;/code&gt; 支持推送和拉取。推送模式由 QEMU 把数据写入备份目标，拉取模式由备份端通过 NBD 读取。另一种做法是创建临时外部快照，让新写入进入 overlay，再从固定下来的磁盘视图备份，最后按需合并临时层。&lt;/p&gt;</description>
+      <description>&lt;p&gt;虚拟机在线运维包括热迁移、备份、快照、换盘、扩容和资源调整。评估一个操作时，分别看 &lt;strong&gt;VM 是否暂停、Guest I/O 是否阻塞、客户端请求或连接是否受影响&lt;/strong&gt;。例如，热迁移通常有短暂的切换停顿，文件系统冻结会阻塞写入，设备热拔可能中断该设备承载的流量。&lt;/p&gt;</description>
     </item>
     <item>
       <title>portal mac-trigger无感知认证知识点</title>
@@ -84,34 +63,7 @@
 &lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&#34;业务流量&#34;&gt;业务流量&lt;/h2&gt;
-&lt;p&gt;为什么划分三个vlan，这是理解mac trigger流量路径的关键。&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;CAPWAP业务流量
-&lt;ul&gt;
-&lt;li&gt;为了让AP上线&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;li&gt;用户上网业务流量
-&lt;ul&gt;
-&lt;li&gt;ap设置本地转发的情况
-&lt;ul&gt;
-&lt;li&gt;需要制作配置文件传输到ap上，放通ap端口的vlan200&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;li&gt;ap设置集中转发的情况
-&lt;ul&gt;
-&lt;li&gt;无需放通ap端口vlan200，只需放通ac端口vlan200即可&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;li&gt;如何识别需要重定向的流量、如何实现漫游、无感知认证。这些业务流量都单独走这个vlan&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;li&gt;服务器认证流量
-&lt;ul&gt;
-&lt;li&gt;AC 交换机 iMC互通，专门用于nas和imc server之间的3a认证通信等&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;/ul&gt;</description>
+&lt;p&gt;为什么划分三个vlan，这是理解mac trigger流量路径的关键。&lt;/p&gt;</description>
     </item>
     <item>
       <title>Linux KVM桥接Windows虚拟机，穿透访问VirtualBox HCL模拟器全网通方案</title>
@@ -120,33 +72,7 @@
       <guid>https://tech.jamaisvu.cn/posts/linux-kvm-bridging-for-windows-vms-a-solution-for-transparent-network-access-to-virtualbox-hcl-simulators/</guid>
       <description>&lt;h2 id=&#34;一前言--场景痛点&#34;&gt;一、前言 &amp;amp; 场景痛点&lt;/h2&gt;
 &lt;p&gt;在网络仿真学习场景中，很多用户会使用 &lt;strong&gt;Linux KVM&lt;/strong&gt; 运行Windows虚拟机，并在Windows内部安装 &lt;strong&gt;VirtualBox + HCL华三模拟器&lt;/strong&gt; 做网络实验。&lt;/p&gt;
-&lt;p&gt;默认KVM为NAT模式（virbr0，192.168.122.0/24），会出现典型网络隔离问题：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;✅ Linux宿主机可以正常访问Windows虚拟机&lt;/li&gt;
-&lt;li&gt;✅ Windows虚拟机可以正常访问内部HCL模拟设备（192.168.56.0/24）&lt;/li&gt;
-&lt;li&gt;❌ &lt;strong&gt;Linux宿主机无法直接访问HCL模拟器设备&lt;/strong&gt;，必须远程桌面进入Windows操作，极其繁琐&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;核心问题：KVM NAT网络二层隔离，且Windows内部VirtualBox Host-Only网段（192.168.56.0/24）无法被宿主机路由穿透。&lt;/p&gt;
-&lt;p&gt;本文提供一套&lt;strong&gt;全Linux发行版通用&lt;/strong&gt;的终极解决方案：KVM桥接组网 + Windows三层转发 + 双向静态路由，实现宿主机直接Telnet/SSH/Web访问HCL所有虚拟设备。&lt;/p&gt;
-&lt;h2 id=&#34;二整体网络拓扑&#34;&gt;二、整体网络拓扑&lt;/h2&gt;
-&lt;p&gt;物理局域网网段：&lt;code&gt;192.168.31.0/24&lt;/code&gt;
-HCL模拟设备网段：&lt;code&gt;192.168.56.0/24&lt;/code&gt;&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-plain&#34; data-lang=&#34;plain&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;1&lt;/span&gt;&lt;span&gt;Linux宿主机（br0：192.168.31.13）
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;2&lt;/span&gt;&lt;span&gt;        ↓ KVM二层桥接
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;3&lt;/span&gt;&lt;span&gt;Windows虚拟机（桥接网卡：192.168.31.159）
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;4&lt;/span&gt;&lt;span&gt;        ↓ Windows内核IP转发
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;5&lt;/span&gt;&lt;span&gt;Windows VirtualBox Host-Only网卡（192.168.56.1）
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;6&lt;/span&gt;&lt;span&gt;        ↓
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;7&lt;/span&gt;&lt;span&gt;HCL交换机/路由器（192.168.56.99 等设备）
-&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;h2 id=&#34;三核心实现原理&#34;&gt;三、核心实现原理&lt;/h2&gt;
-&lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;KVM改桥接模式&lt;/strong&gt;：让Windows虚拟机成为局域网独立设备，与宿主机二层互通&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;开启Windows内核IP转发&lt;/strong&gt;：让Windows充当三层软路由，打通两张网卡跨网段流量&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Linux宿主机配置静态路由&lt;/strong&gt;：将56网段流量全部转发至Windows虚拟机&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;HCL设备配置回程路由&lt;/strong&gt;：解决流量出去回不来的核心坑点&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h2 id=&#34;四linux宿主机配置全发行版通用&#34;&gt;四、Linux宿主机配置（全发行版通用）&lt;/h2&gt;
-&lt;p&gt;适配 Fedora、Ubuntu、Debian、Arch 等所有Linux系统，区分主流网络管理器方案。&lt;/p&gt;</description>
+&lt;p&gt;默认KVM为NAT模式（virbr0，192.168.122.0/24），会出现典型网络隔离问题：&lt;/p&gt;</description>
     </item>
     <item>
       <title>VLAN与组网</title>
@@ -158,37 +84,7 @@ HCL模拟设备网段：&lt;code&gt;192.168.56.0/24&lt;/code&gt;&lt;/p&gt;
 定义是在物理交换机上逻辑隔离的虚拟局域网&lt;/p&gt;
 &lt;p&gt;vlan的本质是
 给数据帧打标签（Tag）
-交换机转发以太网帧时，在帧头插入 4 字节 VLAN 标签，标签里携带&lt;strong&gt;VLAN ID（1–4094）&lt;/strong&gt;，然后在这个广播域里泛洪。&lt;/p&gt;
-&lt;h2 id=&#34;为什么要有vlan技术&#34;&gt;为什么要有vlan技术？&lt;/h2&gt;
-&lt;h3 id=&#34;隔离广播&#34;&gt;隔离广播&lt;/h3&gt;
-&lt;p&gt;没有 VLAN 时，全网一个广播域：&lt;/p&gt;
-&lt;p&gt;电脑开机 DHCP、ARP 查询、病毒广播报文会传遍所有设备。终端越多，广播流量越大，严重占用带宽、卡顿甚至瘫痪网络（广播风暴）。&lt;/p&gt;
-&lt;p&gt;VLAN 切割广播域，广播只在组内流转，大幅减少无效流量，提升网络稳定性。&lt;/p&gt;
-&lt;h3 id=&#34;安全隔离&#34;&gt;安全隔离&lt;/h3&gt;
-&lt;p&gt;不同业务 / 部门天然需要隔离：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;财务部服务器不能被市场部电脑随意访问；&lt;/li&gt;
-&lt;li&gt;办公网不能直接访问服务器区、监控网；
-不同 VLAN 二层完全不通，天然形成安全边界，不配置三层路由就无法互相访问，减少攻击、数据泄露风险。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3 id=&#34;简化网络规划节约硬件成本&#34;&gt;简化网络规划，节约硬件成本&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;无需为每个部门单独采购交换机、单独布线；&lt;/li&gt;
-&lt;li&gt;同一台交换机承载多套业务网络，降低设备、布线、机柜成本；&lt;/li&gt;
-&lt;li&gt;人员工位变动不用重新改网线，交换机上修改 VLAN 配置即可切换网段。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;&lt;strong&gt;通过 VLAN 标签分割二层广播域&lt;/strong&gt;&lt;/p&gt;
-&lt;h2 id=&#34;vlan转发过程&#34;&gt;VLAN转发过程&lt;/h2&gt;
-&lt;h3 id=&#34;阶段-1pc1-发送报文到-sw1-access-口&#34;&gt;阶段 1：PC1 发送报文到 SW1 Access 口&lt;/h3&gt;
-&lt;ol&gt;
-&lt;li&gt;PC1 发出&lt;strong&gt;无 Tag&lt;/strong&gt;数据帧；&lt;/li&gt;
-&lt;li&gt;进入 SW1 Access VLAN10 端口，交换机给帧&lt;strong&gt;添加 VLAN 10 Tag&lt;/strong&gt;；&lt;/li&gt;
-&lt;li&gt;SW1 学习源 MAC（PC1-MAC）：MAC 表记录 PC1-MAC + 入端口 + VLAN10；&lt;/li&gt;
-&lt;li&gt;查找 MAC 地址表，发现目的 MAC（PC3-MAC）不在本交换机端口，需要从 Trunk 口转发。&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h3 id=&#34;阶段-2跨交换机传输&#34;&gt;阶段 2：跨交换机传输&lt;/h3&gt;
-&lt;p&gt;Trunk 口规则：VLAN10 不是 Native VLAN，&lt;strong&gt;保留 Tag 10 发送出去&lt;/strong&gt;；
-报文带着 802.1Q 标签在交换机之间传输。&lt;/p&gt;</description>
+交换机转发以太网帧时，在帧头插入 4 字节 VLAN 标签，标签里携带&lt;strong&gt;VLAN ID（1–4094）&lt;/strong&gt;，然后在这个广播域里泛洪。&lt;/p&gt;</description>
     </item>
     <item>
       <title>mysql知识点</title>
@@ -198,70 +94,7 @@ HCL模拟设备网段：&lt;code&gt;192.168.56.0/24&lt;/code&gt;&lt;/p&gt;
       <description>&lt;p&gt;声明：本文章根据 &lt;a href=&#34;https://xiaolincoding.com/mysql/lock/mysql_lock.html#%E5%85%A8%E5%B1%80%E9%94%81&#34;&gt;小林coding 图解mysql&lt;/a&gt;进行些许改编。侵权删。本文持续更新。&lt;/p&gt;
 &lt;h2 id=&#34;索引篇&#34;&gt;索引篇&lt;/h2&gt;
 &lt;h3 id=&#34;什么是索引&#34;&gt;什么是索引&lt;/h3&gt;
-&lt;p&gt;当你想查阅书中某个知识的内容，你会选择一页一页的找呢？还是在书的目录去找呢？&lt;/p&gt;
-&lt;p&gt;傻瓜都知道时间是宝贵的，当然是选择在书的目录去找，找到后再翻到对应的页。书中的&lt;strong&gt;目录&lt;/strong&gt;，就是充当&lt;strong&gt;索引&lt;/strong&gt;的角色，方便我们快速查找书中的内容，所以索引是以空间换时间的设计思想。&lt;/p&gt;
-&lt;p&gt;那换到数据库中，索引的定义就是帮助存储引擎快速获取数据的一种数据结构，形象的说就是&lt;strong&gt;索引是数据的目录&lt;/strong&gt;。&lt;/p&gt;
-&lt;p&gt;下图是 MySQL 的结构图，索引和数据就是位于存储引擎中：
-&lt;img loading=&#34;lazy&#34; src=&#34;https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO2/main/20260507024215729.png&#34;&gt;&lt;/p&gt;
-&lt;h3 id=&#34;索引分类&#34;&gt;索引分类&lt;/h3&gt;
-&lt;h4 id=&#34;按数据结构分类&#34;&gt;按「数据结构」分类&lt;/h4&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;B+tree索引、Hash索引、Full-text索引&lt;/strong&gt;。
-&lt;img loading=&#34;lazy&#34; src=&#34;https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO2/main/20260507024340782.png&#34;&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h4 id=&#34;按物理存储分类&#34;&gt;按「物理存储」分类&lt;/h4&gt;
-&lt;p&gt;&lt;strong&gt;聚簇索引（主键索引）、二级索引（辅助索引）&lt;/strong&gt;。&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;主键索引的 B+Tree 的叶子节点存放的是实际数据，所有完整的用户记录都存放在主键索引的 B+Tree 的叶子节点里；&lt;/li&gt;
-&lt;li&gt;二级索引的 B+Tree 的叶子节点存放的是主键值，而不是实际数据。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;所以，在查询时使用了二级索引，如果查询的数据能在二级索引里查询的到，那么就不需要回表，这个过程就是覆盖索引。如果查询的数据不在二级索引里，就会先检索二级索引，找到对应的叶子节点，获取到主键值后，然后再检索主键索引，就能查询到数据了，这个过程就是回表。&lt;/p&gt;
-&lt;h4 id=&#34;按字段特性分类&#34;&gt;按「字段特性」分类&lt;/h4&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;主键索引、唯一索引、普通索引、前缀索引&lt;/strong&gt;。
-唯一约束（UNIQUE KEY）就是一种索引
-所以主键就是索引。。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h5 id=&#34;on-duplicate-key-update&#34;&gt;&lt;code&gt;ON DUPLICATE KEY UPDATE&lt;/code&gt;&lt;/h5&gt;
-&lt;p&gt;提供&lt;strong&gt;无则插入、有则更新&lt;/strong&gt; 的原子性upsert命令，&lt;strong&gt;避免先查再写的并发问题。&lt;/strong&gt; 常用于实现幂等写入，但不属于乐观锁。&lt;/p&gt;
-&lt;p&gt;MySQL 在执行 &lt;code&gt;INSERT ... ON DUPLICATE KEY UPDATE&lt;/code&gt; 后，会返回一个整数值告诉你&lt;strong&gt;有多少行被影响了&lt;/strong&gt;。
-规则如下（重要，正是因为这里容易错）：&lt;/p&gt;
-&lt;table&gt;
-	&lt;thead&gt;
-			&lt;tr&gt;
-					&lt;th&gt;实际发生的情况&lt;/th&gt;
-					&lt;th&gt;affected_rows&lt;/th&gt;
-					&lt;th&gt;说明&lt;/th&gt;
-			&lt;/tr&gt;
-	&lt;/thead&gt;
-	&lt;tbody&gt;
-			&lt;tr&gt;
-					&lt;td&gt;真正插入了一条新记录&lt;/td&gt;
-					&lt;td&gt;1&lt;/td&gt;
-					&lt;td&gt;原来没有这行，插入成功&lt;/td&gt;
-			&lt;/tr&gt;
-			&lt;tr&gt;
-					&lt;td&gt;更新了一条记录，并且&lt;strong&gt;数据真的被修改了&lt;/strong&gt;&lt;/td&gt;
-					&lt;td&gt;2&lt;/td&gt;
-					&lt;td&gt;冲突后走 UPDATE，且字段值确实变了&lt;/td&gt;
-			&lt;/tr&gt;
-			&lt;tr&gt;
-					&lt;td&gt;更新了一条记录，但&lt;strong&gt;数据没有任何变化&lt;/strong&gt;&lt;/td&gt;
-					&lt;td&gt;0&lt;/td&gt;
-					&lt;td&gt;冲突后走 UPDATE，但 SET 后的值和原来一样&lt;/td&gt;
-			&lt;/tr&gt;
-	&lt;/tbody&gt;
-&lt;/table&gt;
-&lt;h4 id=&#34;按字段个数分类&#34;&gt;按「字段个数」分类&lt;/h4&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;单列索引、联合索引&lt;/strong&gt;。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3 id=&#34;btree&#34;&gt;B+Tree&lt;/h3&gt;
-&lt;p&gt;B+Tree 是一种多叉树，叶子节点才存放数据，非叶子节点只存放索引，而且每个节点里的数据是&lt;strong&gt;按主键顺序存放&lt;/strong&gt;的。每一层父节点的索引值都会出现在下层子节点的索引值中，因此在叶子节点中，包括了所有的索引值信息，并且每一个叶子节点都有两个指针，分别指向下一个叶子节点和上一个叶子节点，形成一个双向链表。&lt;/p&gt;
-&lt;p&gt;图有误，叶子节点是双向链表
-&lt;img loading=&#34;lazy&#34; src=&#34;https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO2/main/20260507024802899.png&#34;&gt;&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;通过主键查询商品数据的过程:&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;比如，我们执行了下面这条查询语句：&lt;/p&gt;</description>
+&lt;p&gt;当你想查阅书中某个知识的内容，你会选择一页一页的找呢？还是在书的目录去找呢？&lt;/p&gt;</description>
     </item>
     <item>
       <title>分析并发问题的通用方法</title>
@@ -273,62 +106,7 @@ HCL模拟设备网段：&lt;code&gt;192.168.56.0/24&lt;/code&gt;&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;并发 = 多个操作在同一时间窗口内同时进行，无论来自同一人还是不同人。&lt;/strong&gt;&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;因为数据只有一份，多人同时操纵就会有风险：谁说了算呢？所以会产生竟态问题。cpu的并发就是最好的理解方式了：cpu核只有一个的情况下，不可能同一时刻给多人使用，所以只能大家轮着时间切片用。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;一条数据会不会在同一时刻被两个操作同时修改&lt;/strong&gt;？是的话就是存在并发问题。
-&lt;img alt=&#34;image.png|325&#34; loading=&#34;lazy&#34; src=&#34;https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO2/refs/heads/main//20260105145819249.png&#34;&gt;&lt;/p&gt;
-&lt;h3 id=&#34;什么是分布式&#34;&gt;什么是分布式&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;分布式&lt;/strong&gt;：系统本身被拆分成了多个服务/节点。&lt;strong&gt;系统架构是分散的&lt;/strong&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;一个人讲话给自己听，很难搞错；
-三个人ABC一起传话，中间的B听错了，那传到C耳朵里的就变了。大家拿着的信息不一样了，所以分布式场景就是要解决怎么尽量去统一大家信息的问题。&lt;/p&gt;
-&lt;h3 id=&#34;什么是幂等&#34;&gt;什么是幂等&lt;/h3&gt;
-&lt;p&gt;幂等就是：同一个操作，执行一次和多次，结果不变。&lt;/p&gt;
-&lt;p&gt;为什么我要单独把他拎出来讲？因为不幂等的设计，既是并发问题，也是分布式问题。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;并发如何体现：&lt;/strong&gt;
-多个人同时下单;
-一个人同一时刻点赞十次;&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;分布式如何体现：&lt;/strong&gt;
-项目有三个角色，分别是生产者、MQ、消费者;
-还可能是更复杂的微服务项目;&lt;/p&gt;
-&lt;h2 id=&#34;通用分析方法&#34;&gt;通用分析方法&lt;/h2&gt;
-&lt;p&gt;首先我想声明一句：&lt;/p&gt;
-&lt;blockquote&gt;
-&lt;p&gt;在分布式并发问题中，任何不根据具体情景分析，只讲技巧的，都是耍流氓！并发场景信息杂糅、需求各不一致。技术本身是为了解决问题的，脱离了真实情况的技术毫无用处，反而成了心智负担。&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;h3 id=&#34;四个问题四个数&#34;&gt;四个问题，四个数&lt;/h3&gt;
-&lt;p&gt;遇到一个&lt;strong&gt;百万级QPS以内的&lt;/strong&gt;分布式、并发场景，依次问四个问题，就能精准锁定架构与技术方案方向：&lt;/p&gt;
-&lt;h4 id=&#34;1-人数&#34;&gt;1. 人数&lt;/h4&gt;
-&lt;p&gt;这个操作是 “单人” 还是 “多人”？&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;单人操作（比如用户修改自己的头像）：不会有多人写冲突，只可能有重复提交（浏览器重试），用&lt;strong&gt;幂等键&lt;/strong&gt;就够了（如 Redis SETNX）。&lt;/li&gt;
-&lt;li&gt;多人操作（比如点赞、关注、下单扣库存）：&lt;strong&gt;有并发争抢、写冲突风险&lt;/strong&gt;。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h4 id=&#34;2-数据库行数--表数&#34;&gt;2. 数据库行数 &amp;amp; 表数&lt;/h4&gt;
-&lt;p&gt;这个操作是 “单行单表数据” 还是 “多行 / 跨表数据”？&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;单行单表（点赞计数、关注关系）：&lt;strong&gt;数据库层的唯一索引 + 状态字段&lt;/strong&gt;可以直接解决。&lt;/li&gt;
-&lt;li&gt;多行或跨表（下单：扣库存→生成订单→扣钱）：&lt;strong&gt;数据库行锁或乐观锁（version）&lt;/strong&gt; 是核心，唯一索引只能防重复记录，但防不了库存超卖。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h4 id=&#34;3-重试数&#34;&gt;3. 重试数&lt;/h4&gt;
-&lt;p&gt;错误可以 “直接返回” 还是必须 “排队等待”？也就是业务对失败的容忍度如何？&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;可以直接返回 “请稍后重试”（如点赞冲突、重复领券）：用&lt;strong&gt;乐观锁&lt;/strong&gt;或&lt;strong&gt;唯一键冲突&lt;/strong&gt;，返回失败由客户端自行重试。&lt;/li&gt;
-&lt;li&gt;必须排队串行执行、不能失败丢弃（如秒杀扣库存、限量抢购）：用&lt;strong&gt;行锁&lt;/strong&gt;或&lt;strong&gt;消息队列&lt;/strong&gt;串行化，牺牲部分吞吐，强保数据不出错。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h4 id=&#34;4-一致数&#34;&gt;4. 一致数&lt;/h4&gt;
-&lt;p&gt;业务需要 “强一致性” 还是 “最终一致性”？&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;强一致性（转账、钱包扣款、资金交易）：必须即时数据一致，不能异步兜底，要用&lt;strong&gt;分布式事务、行锁、悲观锁&lt;/strong&gt;，不能靠异步补偿。&lt;/li&gt;
-&lt;li&gt;最终一致性（普通下单、发积分、返优惠券、日志统计）：允许短暂数据不一致，可异步慢慢补齐，优先用&lt;strong&gt;MQ 异步、本地消息表、事务消息&lt;/strong&gt;解耦，提升吞吐与可用性。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3 id=&#34;情景演练&#34;&gt;情景演练&lt;/h3&gt;
-&lt;h4 id=&#34;情景一关注--取关&#34;&gt;情景一：关注 / 取关&lt;/h4&gt;
-&lt;p&gt;问题 答案
-人数 多人操作（多人同时对同一博主关注/取关，粉丝数共享）
-表数 单行单表（核心socials一行，accounts计数的更新属于事务外 MQ）
-重试 直接返回成功（重复操作不报错，与幂等一致）
-一致性 核心强一致（关系状态原子翻转），计数最终一致（MQ 异步）&lt;/p&gt;</description>
+&lt;p&gt;因为数据只有一份，多人同时操纵就会有风险：谁说了算呢？所以会产生竟态问题。cpu的并发就是最好的理解方式了：cpu核只有一个的情况下，不可能同一时刻给多人使用，所以只能大家轮着时间切片用。&lt;/p&gt;</description>
     </item>
     <item>
       <title>并发控制与缓存一致性技术选型之权衡术</title>
@@ -336,118 +114,7 @@ HCL模拟设备网段：&lt;code&gt;192.168.56.0/24&lt;/code&gt;&lt;/p&gt;
       <pubDate>Tue, 05 May 2026 00:01:55 +0800</pubDate>
       <guid>https://tech.jamaisvu.cn/posts/concurrency-control-and-cache-consistency/</guid>
       <description>&lt;h2 id=&#34;核心权衡点锁的量级与性能损耗的权衡&#34;&gt;核心权衡点：锁的量级与性能损耗的权衡&lt;/h2&gt;
-&lt;p&gt;选择哪种并发控制或一致性手段，本质是在 &lt;strong&gt;一致性强度&lt;/strong&gt; 与 &lt;strong&gt;系统吞吐 / 延迟&lt;/strong&gt; 之间做交易。不存在普适最优解，只有基于回源成本、并发量级和跨实例协调代价的&lt;strong&gt;按需组合&lt;/strong&gt;。&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;量级轻 → 延迟低，但保护弱&lt;/strong&gt;：进程内 singleflight，非阻塞软标记，纯 TTL 过期。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;量级重 → 一致性强，但代价高&lt;/strong&gt;：跨实例分布式锁，强同步写穿透。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;下面从“数据流”与“控制面”两个维度梳理关键技术，并给出组合原则。&lt;/p&gt;
-&lt;hr&gt;
-&lt;h2 id=&#34;1-数据一致性模式如何同步缓存与数据库&#34;&gt;1. 数据一致性模式（如何同步缓存与数据库）&lt;/h2&gt;
-&lt;p&gt;这些模式关注&lt;strong&gt;当源数据变更时，缓存如何更新或失效&lt;/strong&gt;，不直接涉及并发控制，但影响选型。&lt;/p&gt;
-&lt;h3 id=&#34;cache-aside旁路缓存&#34;&gt;Cache Aside（旁路缓存）&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;模式&lt;/strong&gt;：读未命中则查 DB 并回写缓存；写直接更新 DB，然后&lt;strong&gt;删除&lt;/strong&gt;缓存。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;锁量级&lt;/strong&gt;：写操作无锁，仅单一 DEL；读可配合 singleflight 防击穿。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;权衡&lt;/strong&gt;：最终一致窗口 = 删缓存到下次重建之间；删除失败需重试或 TTL 兜底。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;适用&lt;/strong&gt;：读多写少，可接受短暂不一致的场景（大多数互联网业务）。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3 id=&#34;readwrite-through读写穿透&#34;&gt;Read/Write Through（读写穿透）&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;模式&lt;/strong&gt;：缓存层代理所有 DB 读写，业务只与缓存交互。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;锁量级&lt;/strong&gt;：同步写，需保证缓存与 DB 的原子更新，往往引入分布式锁或事务消息。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;权衡&lt;/strong&gt;：一致性强，但每次写都要同时操作缓存+DB，写入延迟高，实现复杂。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3 id=&#34;write-behind异步回写&#34;&gt;Write Behind（异步回写）&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;模式&lt;/strong&gt;：写只更新缓存，异步批量刷回 DB。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;锁量级&lt;/strong&gt;：缓存写入轻量，但需要队列/日志保证不丢数据。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;权衡&lt;/strong&gt;：写入性能极高，一致性很弱，允许丢数据窗口。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3 id=&#34;延迟双删与订阅刷新&#34;&gt;延迟双删与订阅刷新&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;延迟双删&lt;/strong&gt;：写 DB 前先删缓存，DB 更新完成后延迟再删一次（用于规避主从延迟导致的不一致）。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Binlog 订阅（如 Canal）&lt;/strong&gt;：异步监听 DB 变更流水，精确删除或更新缓存。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;锁量级&lt;/strong&gt;：均为异步，无额外锁竞争，但引入消息延迟和架构复杂度。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;&lt;strong&gt;本系统选择&lt;/strong&gt;：&lt;strong&gt;Cache Aside + MQ 异步删除&lt;/strong&gt;，利用已有死信队列保障最终一致性，兼顾简单和可靠。&lt;/p&gt;
-&lt;hr&gt;
-&lt;h2 id=&#34;2-并发控制机制如何防击穿防并发重建&#34;&gt;2. 并发控制机制（如何防击穿、防并发重建）&lt;/h2&gt;
-&lt;h3 id=&#34;singleflight进程内请求合并&#34;&gt;singleflight（进程内请求合并）&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;量级&lt;/strong&gt;：极轻，无网络开销，仅内存 map + 阻塞等待。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;保护范围&lt;/strong&gt;：单进程内相同请求的合并。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;性能损耗&lt;/strong&gt;：少数请求等待首次执行完毕，延迟可忽略。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;适用&lt;/strong&gt;：高并发下同一批缓存键临时穿透 Redis 的场景。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3 id=&#34;分布式锁如-redis-set-nx-ex&#34;&gt;分布式锁（如 Redis SET NX EX）&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;量级&lt;/strong&gt;：重，涉及网络往返、轮询等待、锁 TTL 管理和 Lua 释放。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;保护范围&lt;/strong&gt;：跨实例互斥，确保单点重建。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;性能损耗&lt;/strong&gt;：锁竞争导致额外延迟（轮询 100ms+），可能成为瓶颈。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;适用&lt;/strong&gt;：回源成本极其高昂且要求强一致的场景（如复杂报表、详情缓存重建）。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3 id=&#34;软标记--setnx-提示非阻塞跨实例通知&#34;&gt;软标记 / SETNX 提示（非阻塞跨实例通知）&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;量级&lt;/strong&gt;：极轻，一次 Redis SETNX 无等待。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;保护范围&lt;/strong&gt;：跨实例“知情权”，让其他实例主动降级而非常规等待。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;性能损耗&lt;/strong&gt;：基本无延迟，仅需判断标记存在与否。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;适用&lt;/strong&gt;：重建允许降级或短暂不一致的场景（批量读、冷缓存预热）。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3 id=&#34;仅靠-ttl&#34;&gt;仅靠 TTL&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;量级&lt;/strong&gt;：无。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;保护&lt;/strong&gt;：无任何并发控制。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;损耗&lt;/strong&gt;：零，但可能发生缓存击穿或雪崩。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;适用&lt;/strong&gt;：数据可大量容忍陈旧，或变更极低频。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;hr&gt;
-&lt;h2 id=&#34;3-组合决策矩阵&#34;&gt;3. 组合决策矩阵&lt;/h2&gt;
-&lt;table&gt;
-	&lt;thead&gt;
-			&lt;tr&gt;
-					&lt;th&gt;场景&lt;/th&gt;
-					&lt;th&gt;回源成本&lt;/th&gt;
-					&lt;th&gt;推荐组合&lt;/th&gt;
-					&lt;th&gt;理由&lt;/th&gt;
-			&lt;/tr&gt;
-	&lt;/thead&gt;
-	&lt;tbody&gt;
-			&lt;tr&gt;
-					&lt;td&gt;视频实体批量读取（高频、可降级）&lt;/td&gt;
-					&lt;td&gt;中（批量主键查询）&lt;/td&gt;
-					&lt;td&gt;singleflight + 软标记&lt;/td&gt;
-					&lt;td&gt;进程内去重 + 跨实例非阻塞防多余穿透&lt;/td&gt;
-			&lt;/tr&gt;
-			&lt;tr&gt;
-					&lt;td&gt;视频详情页读取（中频、不期望旧数据）&lt;/td&gt;
-					&lt;td&gt;中高（复杂 SQL 或关联查询）&lt;/td&gt;
-					&lt;td&gt;分布式锁 + double-check&lt;/td&gt;
-					&lt;td&gt;强控单实例重建，避免多实例重复计算&lt;/td&gt;
-			&lt;/tr&gt;
-			&lt;tr&gt;
-					&lt;td&gt;关注流冷缓存重建（低频、允许最终一致）&lt;/td&gt;
-					&lt;td&gt;高（多表聚合排序）&lt;/td&gt;
-					&lt;td&gt;软标记 + 单一执行&lt;/td&gt;
-					&lt;td&gt;不强制等待，接受少量重复重建成本优于锁等待&lt;/td&gt;
-			&lt;/tr&gt;
-			&lt;tr&gt;
-					&lt;td&gt;写操作后缓存失效（Cache Aside）&lt;/td&gt;
-					&lt;td&gt;极低（DEL 命令）&lt;/td&gt;
-					&lt;td&gt;无需锁，直接 DEL&lt;/td&gt;
-					&lt;td&gt;并发写由 DB 串行化，缓存仅打扫战场&lt;/td&gt;
-			&lt;/tr&gt;
-	&lt;/tbody&gt;
-&lt;/table&gt;
-&lt;hr&gt;
-&lt;h2 id=&#34;4-一句话选型指南&#34;&gt;4. 一句话选型指南&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;先上 &lt;strong&gt;singleflight&lt;/strong&gt;，解决绝大多数进程内并发穿透。&lt;/li&gt;
-&lt;li&gt;多实例部署且重建轻量时，补 &lt;strong&gt;软标记&lt;/strong&gt; 提示降级，避免引入锁。&lt;/li&gt;
-&lt;li&gt;只有当“多个实例并发重建会造成无法接受的成本或数据矛盾”时，再引入 &lt;strong&gt;分布式锁&lt;/strong&gt;。&lt;/li&gt;
-&lt;li&gt;缓存更新一律走 &lt;strong&gt;Cache Aside 异步删除&lt;/strong&gt;，放弃复杂同步，靠重试和 TTL 兜底。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;&lt;strong&gt;记住：锁是最后的手段，不是默认选项。&lt;/strong&gt; 能靠最终一致和降级解决的，不要用强同步去惩罚高并发。&lt;/p&gt;</description>
+&lt;p&gt;选择哪种并发控制或一致性手段，本质是在 &lt;strong&gt;一致性强度&lt;/strong&gt; 与 &lt;strong&gt;系统吞吐 / 延迟&lt;/strong&gt; 之间做交易。不存在普适最优解，只有基于回源成本、并发量级和跨实例协调代价的&lt;strong&gt;按需组合&lt;/strong&gt;。&lt;/p&gt;</description>
     </item>
     <item>
       <title>悲观锁、乐观锁与三大分布式锁总结</title>
@@ -467,40 +134,7 @@ HCL模拟设备网段：&lt;code&gt;192.168.56.0/24&lt;/code&gt;&lt;/p&gt;
 &lt;/ul&gt;
 &lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;特别注意&lt;/strong&gt;：纯版本号乐观锁，作用是解决多人并发修改冲突，无法用于拦截单人重复提交；误用会触发不必要的并发修改异常，业务语义错乱。&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;hr&gt;
-&lt;h2 id=&#34;2-redis-分布式锁&#34;&gt;2. Redis 分布式锁&lt;/h2&gt;
-&lt;p&gt;异步弱一致、看门狗续命、自旋抢锁、存在丢锁风险
-存储唯一uuid标识锁持有者，防止误删除他人锁&lt;/p&gt;
-&lt;h3 id=&#34;21-数据结构&#34;&gt;2.1 数据结构&lt;/h3&gt;
-&lt;h4 id=&#34;211-简易普通分布式锁string-类型&#34;&gt;2.1.1 简易普通分布式锁（String 类型）&lt;/h4&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;结构&lt;/strong&gt;：String Key → Value&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Key&lt;/strong&gt;：lock:stock:1001&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Value&lt;/strong&gt;：唯一随机 UUID（锁持有者标识）&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;附带&lt;/strong&gt;：expire 自动过期时间&lt;/li&gt;
-&lt;li&gt;无内置版本号，value仅做身份标识，无序无递增时序&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h4 id=&#34;212-redisson-可重入分布式锁hash-类型&#34;&gt;2.1.2 Redisson 可重入分布式锁（Hash 类型）&lt;/h4&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Hash Key&lt;/strong&gt;：lock:stock:1001&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Hash Field&lt;/strong&gt;：客户端ID + 线程ID&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Hash Value&lt;/strong&gt;：锁重入次数&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;附带&lt;/strong&gt;：全局过期时间&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;示例：
-lock:stock:1001
-├─ client001-thread1 : 2  // 重入2次
-└─ client002-thread2 : 0&lt;/p&gt;
-&lt;h3 id=&#34;22-实现流程&#34;&gt;2.2 实现流程&lt;/h3&gt;
-&lt;h4 id=&#34;221-抢锁&#34;&gt;2.2.1 抢锁&lt;/h4&gt;
-&lt;ol&gt;
-&lt;li&gt;生成唯一随机token；&lt;/li&gt;
-&lt;li&gt;执行原子命令 SETNX key token EX 过期时间&lt;/li&gt;
-&lt;/ol&gt;
-&lt;p&gt;key:锁名称  value:唯一随机标识  NX:不存在才创建  EX:过期时间秒
-SET lock:order:1001 uuid_8888 NX EX 30
-命令返回成功 = 抢到锁，失败 = 未抢到。&lt;/p&gt;</description>
+&lt;/blockquote&gt;</description>
     </item>
     <item>
       <title>Golang八股文</title>
@@ -518,88 +152,14 @@ SET lock:order:1001 uuid_8888 NX EX 30
 &lt;li&gt;速度极快，几乎零开销；&lt;/li&gt;
 &lt;li&gt;不需要 GC 垃圾回收。&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;特点：&lt;strong&gt;自动申请、自动释放，快、小、临时。&lt;/strong&gt;&lt;/p&gt;
-&lt;h3 id=&#34;堆heap-全局公共大仓库&#34;&gt;堆（Heap）—— 全局公共大仓库&lt;/h3&gt;
-&lt;ul&gt;
-&lt;li&gt;一块共享的大内存；&lt;/li&gt;
-&lt;li&gt;放那些&lt;strong&gt;函数结束后还需要活着&lt;/strong&gt;的变量；&lt;/li&gt;
-&lt;li&gt;不会自动销毁，靠 Go 的 GC 来回收；&lt;/li&gt;
-&lt;li&gt;分配慢、寻址慢、有 GC 开销。&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;特点：&lt;strong&gt;手动 / 编译器决定分配，GC 回收，慢、大、持久。&lt;/strong&gt;&lt;/p&gt;
-&lt;h3 id=&#34;在栈还是堆&#34;&gt;在栈还是堆&lt;/h3&gt;
-&lt;p&gt;直接用 Go 自带的&lt;strong&gt;逃逸分析命令&lt;/strong&gt;看：&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;1&lt;/span&gt;&lt;span&gt;go build -gcflags&lt;span style=&#34;color:#f92672&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#e6db74&#34;&gt;&amp;#34;-m&amp;#34;&lt;/span&gt; main.go
-&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;输出里会出现两种关键行：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;code&gt;does not escape&lt;/code&gt; → 变量在 &lt;strong&gt;栈&lt;/strong&gt; 上&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;escapes to heap&lt;/code&gt; → 变量逃逸到 &lt;strong&gt;堆&lt;/strong&gt; 上&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h2 id=&#34;slice&#34;&gt;slice&lt;/h2&gt;
-&lt;h3 id=&#34;数据结构&#34;&gt;数据结构&lt;/h3&gt;
-&lt;p&gt;slice是引用类型，共享内存地址
-&lt;img loading=&#34;lazy&#34; src=&#34;https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO2/main/20260325001017658.png&#34;&gt;&lt;/p&gt;
-&lt;h3 id=&#34;切片扩容&#34;&gt;切片扩容&lt;/h3&gt;
-&lt;p&gt;&lt;strong&gt;只有append才会触发扩容&lt;/strong&gt;！手动make只是新建切片。&lt;/p&gt;
-&lt;p&gt;扩容会&lt;strong&gt;彻底替换底层数组&lt;/strong&gt;：&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;计算新的容量（按增长规则）&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;在堆上新建一个更大的底层数组&lt;/strong&gt;&lt;/li&gt;
-&lt;li&gt;把旧数组的所有数据&lt;strong&gt;完整拷贝&lt;/strong&gt;到新数组&lt;/li&gt;
-&lt;li&gt;切片指针指向新数组，更新 &lt;code&gt;len&lt;/code&gt;/&lt;code&gt;cap&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;旧数组如果没有其他引用，会被 &lt;strong&gt;GC 自动回收&lt;/strong&gt;&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h5 id=&#34;容量增长规则go-118-最新版&#34;&gt;容量增长规则（Go 1.18+ 最新版）&lt;/h5&gt;
-&lt;p&gt;小切片快速扩容，大切片平缓扩容，避免内存浪费&lt;/p&gt;</description>
+&lt;p&gt;特点：&lt;strong&gt;自动申请、自动释放，快、小、临时。&lt;/strong&gt;&lt;/p&gt;</description>
     </item>
     <item>
       <title>Hugo API：快速发布你的hugo文章!</title>
       <link>https://tech.jamaisvu.cn/posts/hugo-api%E5%BF%AB%E9%80%9F%E5%8F%91%E5%B8%83%E4%BD%A0%E7%9A%84hugo%E6%96%87%E7%AB%A0/</link>
       <pubDate>Mon, 06 Oct 2025 03:00:08 +0800</pubDate>
       <guid>https://tech.jamaisvu.cn/posts/hugo-api%E5%BF%AB%E9%80%9F%E5%8F%91%E5%B8%83%E4%BD%A0%E7%9A%84hugo%E6%96%87%E7%AB%A0/</guid>
-      <description>&lt;p&gt;这是博主开源到github的另一个项目，此处贴的是使用文档。如果是跟我一样使用hugo建站并且苦于如何发布的小伙伴们，我强力推荐这个api，你会用上的！！&lt;/p&gt;
-&lt;p&gt;✿✿✿来支持一波吧✿✿✿&lt;/p&gt;
-&lt;p&gt;👇👇👇&lt;/p&gt;
-&lt;p&gt;&lt;a href=&#34;https://github.com/grayfalcon666/hugo_api&#34;&gt;grayfalcon666/hugo_api: Quickly publish posts for your Hugo blog!&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;preview&lt;/strong&gt;：
-&lt;img alt=&#34;hugo-api-preview.gif|750&#34; loading=&#34;lazy&#34; src=&#34;https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO2/refs/heads/main//hugo-api-preview.gif&#34;&gt;&lt;/p&gt;
-&lt;p&gt;一个用 Go 编写的轻量级 API 服务，支持通过 &lt;strong&gt;表单提交&lt;/strong&gt;（直接复制 Markdown）快速创建 Hugo 静态博客文章，自动生成 Front Matter 并触发 Hugo 构建，无需手动操作文件或执行命令。&lt;/p&gt;
-&lt;h2 id=&#34;-核心功能&#34;&gt;🌟 核心功能&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;发送文章与动态&lt;/strong&gt;：
-&lt;ul&gt;
-&lt;li&gt;/api/hugo/create-post&lt;/li&gt;
-&lt;li&gt;/api/hugo/create-moment&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;外置config文件&lt;/strong&gt;: 可自定义文章发布路径、密钥、api监听端口号&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;自动处理&lt;/strong&gt;：
-&lt;ul&gt;
-&lt;li&gt;生成 Hugo 标准 Front Matter（标题、时间、标签、分类等）&lt;/li&gt;
-&lt;li&gt;自动触发 Hugo 构建，发布后立即生效&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h2 id=&#34;-快速开始&#34;&gt;🚀 快速开始&lt;/h2&gt;
-&lt;h3 id=&#34;1-克隆仓库到本地&#34;&gt;1. 克隆仓库到本地&lt;/h3&gt;
-&lt;h3 id=&#34;2-配置configjson&#34;&gt;2. 配置 &lt;code&gt;config.json&lt;/code&gt;&lt;/h3&gt;
-&lt;p&gt;在项目根目录创建 &lt;code&gt;config.json&lt;/code&gt; 文件，按实际环境填写配置：&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-json&#34; data-lang=&#34;json&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;1&lt;/span&gt;&lt;span&gt;{
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;2&lt;/span&gt;&lt;span&gt;  &lt;span style=&#34;color:#f92672&#34;&gt;&amp;#34;api_key&amp;#34;&lt;/span&gt;: &lt;span style=&#34;color:#e6db74&#34;&gt;&amp;#34;your-strong-secret-key&amp;#34;&lt;/span&gt;,  
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;3&lt;/span&gt;&lt;span&gt;  &lt;span style=&#34;color:#f92672&#34;&gt;&amp;#34;hugo_content_path&amp;#34;&lt;/span&gt;: &lt;span style=&#34;color:#e6db74&#34;&gt;&amp;#34;/home/user/blog/content/posts&amp;#34;&lt;/span&gt;, 
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;4&lt;/span&gt;&lt;span&gt;  &lt;span style=&#34;color:#f92672&#34;&gt;&amp;#34;hugo_moment_path&amp;#34;&lt;/span&gt;: &lt;span style=&#34;color:#e6db74&#34;&gt;&amp;#34;/home/user/blog/content/moments&amp;#34;&lt;/span&gt;,
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;5&lt;/span&gt;&lt;span&gt;  &lt;span style=&#34;color:#f92672&#34;&gt;&amp;#34;hugo_project_path&amp;#34;&lt;/span&gt;: &lt;span style=&#34;color:#e6db74&#34;&gt;&amp;#34;/home/user/blog&amp;#34;&lt;/span&gt;,  
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;6&lt;/span&gt;&lt;span&gt;  &lt;span style=&#34;color:#f92672&#34;&gt;&amp;#34;hugo_exec_path&amp;#34;&lt;/span&gt;: &lt;span style=&#34;color:#e6db74&#34;&gt;&amp;#34;/usr/local/bin/hugo&amp;#34;&lt;/span&gt;,  
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;7&lt;/span&gt;&lt;span&gt;  &lt;span style=&#34;color:#f92672&#34;&gt;&amp;#34;listen_addr&amp;#34;&lt;/span&gt;: &lt;span style=&#34;color:#e6db74&#34;&gt;&amp;#34;:8080&amp;#34;&lt;/span&gt; 
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;8&lt;/span&gt;&lt;span&gt;}
-&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;h3 id=&#34;3-编译与启动&#34;&gt;3. 编译与启动&lt;/h3&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;1&lt;/span&gt;&lt;span&gt;&lt;span style=&#34;color:#75715e&#34;&gt;# 编译（生成可执行文件）&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;2&lt;/span&gt;&lt;span&gt;go build -o hugo-api hugo-api.go
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;3&lt;/span&gt;&lt;span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;4&lt;/span&gt;&lt;span&gt;&lt;span style=&#34;color:#75715e&#34;&gt;# 启动服务&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;5&lt;/span&gt;&lt;span&gt;./hugo-api
-&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;h4 id=&#34;后台运行&#34;&gt;后台运行&lt;/h4&gt;
-&lt;p&gt;linux 写一个系统服务即可，以下为示例:&lt;/p&gt;</description>
+      <description>&lt;p&gt;这是博主开源到github的另一个项目，此处贴的是使用文档。如果是跟我一样使用hugo建站并且苦于如何发布的小伙伴们，我强力推荐这个api，你会用上的！！&lt;/p&gt;</description>
     </item>
     <item>
       <title>为immich配置机器学习与硬件加速</title>
@@ -644,78 +204,7 @@ SET lock:order:1001 uuid_8888 NX EX 30
       <guid>https://tech.jamaisvu.cn/posts/%E5%9B%BE%E5%BA%8A%E6%9C%8D%E5%8A%A1%E4%BF%9D%E5%A7%86%E7%BA%A7%E6%95%99%E7%A8%8B-2025%E7%99%BD%E5%AB%96github-%E5%BD%BB%E5%BA%95%E9%87%8A%E6%94%BE%E6%9C%AC%E5%9C%B0%E7%A9%BA%E9%97%B4/</guid>
       <description>&lt;p&gt;&lt;img alt=&#34;1756602474703.gif&#34; loading=&#34;lazy&#34; src=&#34;https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/refs/heads/img//1756602474703.gif&#34;&gt;&lt;/p&gt;
 &lt;p&gt;还在手忙脚乱地在服务器和客户端之间传图片？还在为博客图片引用失效而头疼？其实这些都多余了！&lt;/p&gt;
-&lt;p&gt;拥有图床服务，就等于拥有了一个多端同步的媒体库——不仅能存图片，还能存GIF、PDF、文本文件等。写博客时无需纠结复杂格式，只需掌握简单的Markdown语法，就能快速搭建便捷又优雅的写作环境。&lt;/p&gt;
-&lt;h2 id=&#34;正文&#34;&gt;正文&lt;/h2&gt;
-&lt;h3 id=&#34;一环境准备&#34;&gt;一、环境准备&lt;/h3&gt;
-&lt;p&gt;本次搭建需用到以下工具，点击名称可直接跳转至对应下载/官网页面：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;PicGo&lt;/strong&gt;：图床上传工具，&lt;a href=&#34;https://github.com/Molunerfinn/PicGo&#34;&gt;GitHub官方仓库（可下载最新版）&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;GitHub仓库&lt;/strong&gt;：用于存储图片的免费云端空间&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Typora&lt;/strong&gt;：Markdown编辑器，&lt;a href=&#34;https://typora.io/&#34;&gt;官方下载链接&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;WordPress&lt;/strong&gt;：博客发布平台（可选，也可适配其他平台）&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3 id=&#34;二最终实现效果&#34;&gt;二、最终实现效果&lt;/h3&gt;
-&lt;p&gt;截图后按下 &lt;code&gt;Ctrl+C&lt;/code&gt; 复制，再到Typora中 &lt;code&gt;Ctrl+V&lt;/code&gt; 粘贴，即可自动生成「Markdown语法+图片URL」的内容；发布时全选Typora内容，复制到博客发布页，一键完成发布。&lt;/p&gt;
-&lt;h3 id=&#34;三详细搭建步骤&#34;&gt;三、详细搭建步骤&lt;/h3&gt;
-&lt;h4 id=&#34;1-创建github仓库存储图片的云端硬盘&#34;&gt;1. 创建GitHub仓库（存储图片的“云端硬盘”）&lt;/h4&gt;
-&lt;ol&gt;
-&lt;li&gt;登录GitHub，新建仓库，配置参考下图： &lt;a href=&#34;https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/main/1756604369017.jpg&#34;&gt;&lt;img alt=&#34;1756604369017.jpg&#34; loading=&#34;lazy&#34; src=&#34;https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/refs/heads/img//1756604369017.jpg&#34;&gt;&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;关键注意&lt;/strong&gt;：仓库必须设置为「Public」，否则图片外链无法公开访问。&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h4 id=&#34;2-创建github-token授权picgo操作仓库&#34;&gt;2. 创建GitHub Token（授权PicGo操作仓库）&lt;/h4&gt;
-&lt;ol&gt;
-&lt;li&gt;进入GitHub的「Settings → Developer settings → Personal access tokens」，选择**「Generate new token (classic)」**（重点！选“classic”，新版token可能导致PicGo无权访问）： &lt;a href=&#34;https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/main/1756604774712.jpg&#34;&gt;&lt;img alt=&#34;1756604774712.jpg&#34; loading=&#34;lazy&#34; src=&#34;https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/refs/heads/img//1756604774712.jpg&#34;&gt;&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;权限配置：勾选「repo」分类下的所有权限（确保PicGo能上传/管理图片）： &lt;a href=&#34;https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/main/1756604774720.jpg&#34;&gt;&lt;img alt=&#34;1756604774720.jpg&#34; loading=&#34;lazy&#34; src=&#34;https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/refs/heads/img//1756604774720.jpg&#34;&gt;&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;生成Token后&lt;strong&gt;立即保存&lt;/strong&gt;（刷新页面后无法找回）。&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h4 id=&#34;3-配置picgo将图片上传到github&#34;&gt;3. 配置PicGo（将图片上传到GitHub）&lt;/h4&gt;
-&lt;ol&gt;
-&lt;li&gt;
-&lt;p&gt;打开&lt;a href=&#34;https://github.com/Molunerfinn/PicGo&#34;&gt;PicGo&lt;/a&gt;，在左侧选择「图床设置 → GitHub图床」。&lt;/p&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;关键参数填写（重点是「自定义域名」，根据需求二选一）：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;
-&lt;p&gt;&lt;strong&gt;海外服务器/需科学上网&lt;/strong&gt;：&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;1&lt;/span&gt;&lt;span&gt;https://raw.githubusercontent.com/你的用户名/你的仓库名/refs/heads/你的分支名/
-&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;&lt;strong&gt;国内服务器（加速访问）&lt;/strong&gt;：&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;1&lt;/span&gt;&lt;span&gt;https://cdn.jsdelivr.net/gh/你的账户名/你的仓库名@你的分支名/
-&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;其他参数：依次填写「GitHub用户名」「仓库名」「分支名（默认main）」「刚才保存的Token」，最后点击「确定」并设为默认图床。&lt;/p&gt;
-&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h4 id=&#34;4-关联typora实现截图即上传&#34;&gt;4. 关联Typora（实现“截图即上传”）&lt;/h4&gt;
-&lt;ol&gt;
-&lt;li&gt;
-&lt;p&gt;打开&lt;a href=&#34;https://typora.io/&#34;&gt;Typora&lt;/a&gt;，进入「文件 → 偏好设置 → 图像」。&lt;/p&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;配置如下（参考图片）： &lt;a href=&#34;https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/main/1756606125506.png&#34;&gt;&lt;img alt=&#34;1756606125506.png&#34; loading=&#34;lazy&#34; src=&#34;https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/refs/heads/img//1756606125506.png&#34;&gt;&lt;/a&gt;&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;勾选「插入图片时自动上传」&lt;/li&gt;
-&lt;li&gt;上传服务选择「PicGo」&lt;/li&gt;
-&lt;li&gt;「PicGo路径」选择本地的「PicGo.exe」文件（如&lt;code&gt;D:\PicGo\PicGo.exe&lt;/code&gt;）&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;点击「验证图片上传选项」，提示“成功”即配置完成。&lt;/p&gt;
-&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h3 id=&#34;四测试验证&#34;&gt;四、测试验证&lt;/h3&gt;
-&lt;ol&gt;
-&lt;li&gt;用Windows截图快捷键 &lt;code&gt;Win + Shift + S&lt;/code&gt; 截取任意内容。&lt;/li&gt;
-&lt;li&gt;切换到Typora，按下 &lt;code&gt;Ctrl+V&lt;/code&gt; 粘贴。&lt;/li&gt;
-&lt;li&gt;若PicGo左下角弹出「上传成功」通知，且Typora中显示图片（而非本地路径），则图床搭建成功！&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h2 id=&#34;后记为什么选github而非国内oss&#34;&gt;后记：为什么选GitHub而非国内OSS？&lt;/h2&gt;
-&lt;p&gt;我的WordPress强制开启了HTTPS，而七牛云等国内免费OSS提供的域名多为HTTP，需额外申请SSL证书（且需国内备案域名），流程繁琐。&lt;br&gt;
-GitHub自带HTTPS，无需备案且完全免费，虽国内访问速度略慢，但可通过「jsdelivr CDN」加速；若追求更稳定的国内访问，也可替换为Gitee仓库（操作流程一致）。&lt;/p&gt;</description>
+&lt;p&gt;拥有图床服务，就等于拥有了一个多端同步的媒体库——不仅能存图片，还能存GIF、PDF、文本文件等。写博客时无需纠结复杂格式，只需掌握简单的Markdown语法，就能快速搭建便捷又优雅的写作环境。&lt;/p&gt;</description>
     </item>
     <item>
       <title>用Nginx Proxy Manager为WordPress站点设置反向代理</title>
@@ -726,28 +215,7 @@ GitHub自带HTTPS，无需备案且完全免费，虽国内访问速度略慢，
 &lt;h2 id=&#34;引言&#34;&gt;引言：&lt;/h2&gt;
 &lt;p&gt;为什么需要给 WordPress 套反向代理？&lt;/p&gt;
 &lt;p&gt;有朋友可能会疑惑：WordPress 本身能设置站点 URL 和端口，为什么还要多此一举用反向代理？&lt;/p&gt;
-&lt;p&gt;核心原因很简单——避免 80/443 端口被博客独占。公网访问中，80（HTTP）和 443（HTTPS）是默认端口，若直接给 WordPress 用，后续想部署其他项目（如个人网盘、后台管理系统）就无法通过二级域名（如 drive.example.com ）复用这两个端口。而用 Nginx Proxy Manager（简称 NPM）做反向代理，能统一管理所有入站流量，通过不同二级域名分配端口，更灵活高效。&lt;/p&gt;
-&lt;p&gt;📌 说明：本文是博主第一篇技术博客，内容偏向新手友好，若有技术疏漏，欢迎各位大佬留言指正！&lt;/p&gt;
-&lt;h2 id=&#34;一前置准备环境与基础要求&#34;&gt;一、前置准备：环境与基础要求&lt;/h2&gt;
-&lt;p&gt;在开始前，先确认你的环境是否符合以下条件（仅供参考，非强制但推荐）：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;部署环境：Nginx Proxy Manager（NPM）与 WordPress（WP）部署在同一台服务器&lt;/li&gt;
-&lt;li&gt;容器工具：两者均通过 Docker Compose 部署（需提前安装 Docker 和 Docker Compose，参考 Docker 官方安装指南）&lt;/li&gt;
-&lt;li&gt;网络环境：服务器已具备公网 IP，且开放必要端口（80、443、81），支持公网访问&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h2 id=&#34;二步骤-1docker-配置端口映射--容器网络&#34;&gt;二、步骤 1：Docker 配置（端口映射 + 容器网络）&lt;/h2&gt;
-&lt;p&gt;这一步的核心是：让 NPM 和 WordPress 容器能互相通信，同时避免端口冲突。&lt;/p&gt;
-&lt;h3 id=&#34;11-配置容器端口映射关键&#34;&gt;1.1 配置容器端口映射（关键！）&lt;/h3&gt;
-&lt;p&gt;WordPress 容器有个特殊限制：容器内部必须使用 80 端口（否则无法通过 主机IP:端口 访问安装界面），因此需在 docker-compose.yml 中指定「宿主机端口:容器 80 端口」，宿主机端口可自定义（如 8000）。&lt;/p&gt;
-&lt;p&gt;示例：WordPress 端口映射配置&lt;/p&gt;
-&lt;h5 id=&#34;wordpress-的-docker-composeyml-片段&#34;&gt;WordPress 的 docker-compose.yml 片段&lt;/h5&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-yml&#34; data-lang=&#34;yml&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;1&lt;/span&gt;&lt;span&gt;&lt;span style=&#34;color:#f92672&#34;&gt;services&lt;/span&gt;:
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;2&lt;/span&gt;&lt;span&gt;  &lt;span style=&#34;color:#f92672&#34;&gt;wordpress&lt;/span&gt;:
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;3&lt;/span&gt;&lt;span&gt;    &lt;span style=&#34;color:#f92672&#34;&gt;image&lt;/span&gt;: &lt;span style=&#34;color:#ae81ff&#34;&gt;wordpress:latest &lt;/span&gt; &lt;span style=&#34;color:#75715e&#34;&gt;# 推荐使用官方最新镜像&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;4&lt;/span&gt;&lt;span&gt;    &lt;span style=&#34;color:#f92672&#34;&gt;ports&lt;/span&gt;:
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;5&lt;/span&gt;&lt;span&gt;      - &lt;span style=&#34;color:#e6db74&#34;&gt;&amp;#34;8000:80&amp;#34;&lt;/span&gt;  &lt;span style=&#34;color:#75715e&#34;&gt;# 宿主机 8000 端口 → 容器 80 端口（宿主机端口可改，容器端必须是 80）&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span style=&#34;white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f&#34;&gt;6&lt;/span&gt;&lt;span&gt;    &lt;span style=&#34;color:#75715e&#34;&gt;# 其他配置（如数据库链接、 volumes 等）省略，需自行补充&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Nginx Proxy Manager 端口映射配置&lt;/p&gt;</description>
+&lt;p&gt;核心原因很简单——避免 80/443 端口被博客独占。公网访问中，80（HTTP）和 443（HTTPS）是默认端口，若直接给 WordPress 用，后续想部署其他项目（如个人网盘、后台管理系统）就无法通过二级域名（如 drive.example.com ）复用这两个端口。而用 Nginx Proxy Manager（简称 NPM）做反向代理，能统一管理所有入站流量，通过不同二级域名分配端口，更灵活高效。&lt;/p&gt;</description>
     </item>
   </channel>
 </rss>
