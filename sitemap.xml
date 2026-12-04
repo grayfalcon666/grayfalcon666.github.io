@@ -3,7 +3,10 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://tech.jamaisvu.cn/</loc>
-    <lastmod>2026-12-05T03:25:44+08:00</lastmod>
+    <lastmod>2026-12-05T03:46:21+08:00</lastmod>
+  </url><url>
+    <loc>https://tech.jamaisvu.cn/moments/</loc>
+    <lastmod>2026-12-05T03:46:21+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/music/put-english-slug-here-for-seo/</loc>
     <lastmod>2026-12-05T03:25:44+08:00</lastmod>
@@ -67,9 +70,6 @@
   </url><url>
     <loc>https://tech.jamaisvu.cn/posts/vlan-and-networking/</loc>
     <lastmod>2026-07-15T21:40:43+08:00</lastmod>
-  </url><url>
-    <loc>https://tech.jamaisvu.cn/moments/</loc>
-    <lastmod>2026-05-29T22:50:07+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/tags/mysql/</loc>
     <lastmod>2026-05-07T16:39:57+08:00</lastmod>
