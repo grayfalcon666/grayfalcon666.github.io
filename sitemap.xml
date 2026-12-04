@@ -2,10 +2,16 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://tech.jamaisvu.cn/categories/</loc>
-    <lastmod>2026-12-05T00:28:00+08:00</lastmod>
-  </url><url>
     <loc>https://tech.jamaisvu.cn/</loc>
+    <lastmod>2026-12-05T02:27:29+08:00</lastmod>
+  </url><url>
+    <loc>https://tech.jamaisvu.cn/music/</loc>
+    <lastmod>2026-12-05T02:27:29+08:00</lastmod>
+  </url><url>
+    <loc>https://tech.jamaisvu.cn/music/heidongli/</loc>
+    <lastmod>2026-12-05T02:27:29+08:00</lastmod>
+  </url><url>
+    <loc>https://tech.jamaisvu.cn/categories/</loc>
     <lastmod>2026-12-05T00:28:00+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/tags/kvm/</loc>
@@ -93,9 +99,6 @@
     <lastmod>2026-05-04T06:18:18+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/music/surabaya/</loc>
-    <lastmod>2026-05-04T03:18:43+08:00</lastmod>
-  </url><url>
-    <loc>https://tech.jamaisvu.cn/music/</loc>
     <lastmod>2026-05-04T03:18:43+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/music/when-the-partys-over/</loc>
