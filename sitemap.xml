@@ -3,21 +3,33 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://tech.jamaisvu.cn/categories/</loc>
-    <lastmod>2026-08-12T02:38:04+08:00</lastmod>
+    <lastmod>2026-12-05T00:28:00+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/</loc>
-    <lastmod>2026-08-12T02:38:04+08:00</lastmod>
+    <lastmod>2026-12-05T00:28:00+08:00</lastmod>
   </url><url>
-    <loc>https://tech.jamaisvu.cn/posts/portal-mac-trigger/</loc>
-    <lastmod>2026-08-12T02:38:04+08:00</lastmod>
+    <loc>https://tech.jamaisvu.cn/tags/kvm/</loc>
+    <lastmod>2026-12-05T00:28:00+08:00</lastmod>
+  </url><url>
+    <loc>https://tech.jamaisvu.cn/posts/kvm/qemu-live-virtualization-operations/</loc>
+    <lastmod>2026-12-05T00:28:00+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/posts/</loc>
-    <lastmod>2026-08-12T02:38:04+08:00</lastmod>
+    <lastmod>2026-12-05T00:28:00+08:00</lastmod>
+  </url><url>
+    <loc>https://tech.jamaisvu.cn/tags/qemu/</loc>
+    <lastmod>2026-12-05T00:28:00+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/tags/</loc>
-    <lastmod>2026-08-12T02:38:04+08:00</lastmod>
+    <lastmod>2026-12-05T00:28:00+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/categories/%E6%8A%80%E6%9C%AF/</loc>
+    <lastmod>2026-12-05T00:28:00+08:00</lastmod>
+  </url><url>
+    <loc>https://tech.jamaisvu.cn/tags/%E8%99%9A%E6%8B%9F%E6%9C%BA/</loc>
+    <lastmod>2026-12-05T00:28:00+08:00</lastmod>
+  </url><url>
+    <loc>https://tech.jamaisvu.cn/posts/portal-mac-trigger/</loc>
     <lastmod>2026-08-12T02:38:04+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/tags/%E7%BD%91%E7%BB%9C/</loc>
@@ -30,9 +42,6 @@
     <lastmod>2026-07-28T17:06:44+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/posts/linux-kvm-bridging-for-windows-vms-a-solution-for-transparent-network-access-to-virtualbox-hcl-simulators/</loc>
-    <lastmod>2026-07-28T17:06:44+08:00</lastmod>
-  </url><url>
-    <loc>https://tech.jamaisvu.cn/tags/%E8%99%9A%E6%8B%9F%E6%9C%BA/</loc>
     <lastmod>2026-07-28T17:06:44+08:00</lastmod>
   </url><url>
     <loc>https://tech.jamaisvu.cn/posts/comprehensive-post-mortem-of-the-rtl8111h-network-card-failure/</loc>

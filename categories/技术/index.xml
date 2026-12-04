@@ -9,10 +9,38 @@
       <url>https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/main/1756602474727.jpg</url>
       <link>https://raw.githubusercontent.com/grayfalcon666/OSS-FOR-PICGO/main/1756602474727.jpg</link>
     </image>
-    <generator>Hugo -- 0.164.0</generator>
+    <generator>Hugo -- 0.171.0</generator>
     <language>en</language>
-    <lastBuildDate>Wed, 12 Aug 2026 02:38:04 +0800</lastBuildDate>
+    <lastBuildDate>Sat, 05 Dec 2026 00:28:00 +0800</lastBuildDate>
     <atom:link href="https://tech.jamaisvu.cn/categories/%E6%8A%80%E6%9C%AF/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>KVM/QEMU 虚拟化在线操作</title>
+      <link>https://tech.jamaisvu.cn/posts/kvm/qemu-live-virtualization-operations/</link>
+      <pubDate>Sat, 05 Dec 2026 00:28:00 +0800</pubDate>
+      <guid>https://tech.jamaisvu.cn/posts/kvm/qemu-live-virtualization-operations/</guid>
+      <description>&lt;h1 id=&#34;kvmqemu-虚拟化在线操作&#34;&gt;KVM/QEMU 虚拟化在线操作&lt;/h1&gt;
+&lt;p&gt;虚拟机在线运维包括热迁移、备份、快照、换盘、扩容和资源调整。评估一个操作时，分别看 &lt;strong&gt;VM 是否暂停、Guest I/O 是否阻塞、客户端请求或连接是否受影响&lt;/strong&gt;。例如，热迁移通常有短暂的切换停顿，文件系统冻结会阻塞写入，设备热拔可能中断该设备承载的流量。&lt;/p&gt;
+&lt;h2 id=&#34;1-内存脏页追踪与计算热迁移&#34;&gt;1. 内存脏页追踪与计算热迁移&lt;/h2&gt;
+&lt;p&gt;KVM 追踪 Guest 改写过的内存页，并通过脏页位图或每个 vCPU 的 dirty ring 等接口向 QEMU 报告变更。EPT/NPT 等硬件机制可辅助追踪。脏页日志保存页的变更信息，页面内容由迁移流程另行读取和传输。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;预拷贝（pre-copy）&lt;/strong&gt; 的基本过程如下。&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;源端保持 VM 运行，向目标端传输初始内存。&lt;/li&gt;
+&lt;li&gt;后续轮次重传上一轮期间被改写的页。&lt;/li&gt;
+&lt;li&gt;当预计切换停顿满足目标，或达到相应的迁移策略条件时，暂停源端 VM，传输剩余内存、CPU 和设备状态。&lt;/li&gt;
+&lt;li&gt;目标端恢复 VM，随后由目标端承载业务。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;高写入负载可能导致预拷贝难以收敛。增加有效传输带宽或启用 dirty limit 可帮助收敛，后者会限制 Guest 的脏页产生速率。&lt;strong&gt;后拷贝（post-copy）&lt;/strong&gt; 允许目标端先运行，再通过后台传输和按需缺页请求补齐剩余内存，其间缺页可能增加访问延迟，源端仍需提供尚未传输的页面。&lt;/p&gt;
+&lt;p&gt;共享存储场景下，两端可以访问同一份磁盘。非共享存储场景还需同步磁盘并协调最终切换。迁移能否保持客户端连接，还取决于目标端的网络连通性和切换时延。直通设备需要单独核查设备及其驱动是否支持迁移。&lt;/p&gt;
+&lt;p&gt;&lt;a href=&#34;https://docs.kernel.org/virt/kvm/api.html&#34;&gt;Linux KVM API&lt;/a&gt; · &lt;a href=&#34;https://www.qemu.org/docs/master/devel/migration/main.html&#34;&gt;QEMU 迁移框架&lt;/a&gt; · &lt;a href=&#34;https://www.qemu.org/docs/master/devel/migration/postcopy.html&#34;&gt;QEMU 后拷贝&lt;/a&gt; · &lt;a href=&#34;https://www.qemu.org/docs/master/devel/migration/dirty-limit.html&#34;&gt;QEMU Dirty Limit&lt;/a&gt; · &lt;a href=&#34;https://www.libvirt.org/migration.html&#34;&gt;libvirt 迁移&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&#34;2-磁盘变更追踪与在线备份&#34;&gt;2. 磁盘变更追踪与在线备份&lt;/h2&gt;
+&lt;p&gt;VMware 的 CBT（Changed Block Tracking）和 QEMU 块层的 dirty bitmap 都可用于追踪虚拟磁盘的块级变化。每个比特对应一个可配置大小的地址范围。写入会更新变更记录，当前磁盘的写入位置由块设备配置决定。&lt;/p&gt;
+&lt;p&gt;增量备份用两类信息配合工作。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Checkpoint&lt;/strong&gt; 定义增量起点。它记录追踪边界，可和全量或增量备份一并创建。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Dirty bitmap&lt;/strong&gt; 标识从对应起点以来发生变化的范围。备份任务根据这些范围，从受保护的备份时间点视图中读取数据。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;libvirt 的 &lt;code&gt;backup-begin&lt;/code&gt; 支持推送和拉取。推送模式由 QEMU 把数据写入备份目标，拉取模式由备份端通过 NBD 读取。另一种做法是创建临时外部快照，让新写入进入 overlay，再从固定下来的磁盘视图备份，最后按需合并临时层。&lt;/p&gt;</description>
+    </item>
     <item>
       <title>portal mac-trigger无感知认证知识点</title>
       <link>https://tech.jamaisvu.cn/posts/portal-mac-trigger/</link>
